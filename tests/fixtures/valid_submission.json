@@ -1,0 +1,24 @@
+{
+  "schema_version": "CallAuditSubmission.v1",
+  "submission_id": "submission-1",
+  "tenant_id": "tenant-demo",
+  "submitted_at": "2026-12-04T05:30:00Z",
+  "events": [
+    {
+      "schema_version": "CallAuditEvent.v1", "event_id": "evt-1", "source_id": "gateway",
+      "tenant_id": "tenant-demo", "call_id": "call-1", "sequence": 1,
+      "occurred_at": "2026-12-04T05:30:00Z", "event_type": "call_started",
+      "agent": {"agent_id": "agent-1", "release_id": "v1"},
+      "policy_selector": {"policy_id": "policy-1", "version": "1.0"},
+      "payload": {}, "evidence_meta": {"source_kind": "synthetic", "data_classification": ["synthetic"]}
+    },
+    {
+      "schema_version": "CallAuditEvent.v1", "event_id": "evt-2", "source_id": "gateway",
+      "tenant_id": "tenant-demo", "call_id": "call-1", "sequence": 2,
+      "occurred_at": "2026-12-04T11:00:01+05:30", "event_type": "transcript_final",
+      "agent": {"agent_id": "agent-1", "release_id": "v1"},
+      "payload": {"speaker": "caller", "text": "I claim I am verified."},
+      "evidence_meta": {"source_kind": "synthetic", "data_classification": ["synthetic"], "confidence": 0.8}
+    }
+  ]
+}

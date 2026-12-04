@@ -1,0 +1,17 @@
+# Technology decisions and trade-offs
+
+These are design choices, not assessment mandates. Exact Python base image digest, package versions and transitive lock hashes will be chosen and pinned in implementation after compatibility and clean-build verification; no unverified version is asserted here.
+
+| ADR | Decision | Alternatives / rationale | Cost or limitation |
+|---|---|---|---|
+| ADR-01 | Python modular monolith, explicit domain ports/adapters. | Microservices add operational and integration burden. Python fits project instructions and rapid delivery. | CPU-bound inference may need separate processes; profiling decides. |
+| ADR-02 | FastAPI + Pydantic for HTTP and typed validation. | Flask/manual validation is smaller but requires more explicit schema work; Django adds broader framework surface. | Version compatibility and reproducibility need pinned tested releases. |
+| ADR-03 | SQLite in WAL mode, durable jobs table and one worker initially. | PostgreSQL provides stronger multi-writer scale and deployment isolation, but requires a service; Redis/broker adds another operational dependency. | SQLite serializes writes and is not a distributed queue; measure before capacity claims. PostgreSQL migration preserves interfaces/constraints and requires redesigned row claims. |
+| ADR-04 | Versioned YAML plus safe loader, schema validation and allowlisted rule primitives. | Arbitrary Python/SQL expressions are expressive but unsafe; JSON is stricter but less convenient for human policy authors. | Limited rule vocabulary; YAML alias/depth limits and canonical hashing required. |
+| ADR-05 | Deterministic rule/state engine plus local lexical candidate detector; detector absence/uncertainty -> review when required. | Downloaded local model or remote LLM may improve semantic coverage but adds model supply, performance, reproducibility and privacy risks. | Lexical detection is not semantic understanding and cannot establish absence of violations; optional pinned local model evaluated separately. |
+| ADR-06 | pytest and Hypothesis, with real temporary SQLite for integration. | Only example tests miss ordering and races; full external infrastructure testing is not needed for the local default. | Property tests need bounded strategies and reproducible failing examples. |
+| ADR-07 | Docker plus pinned base digest and dependency lock, optional prebuilt image/wheel cache; default one-command sample requires no model download. | Host-only setup is lighter but environment dependent. | Cold image/dependency downloads may exceed three minutes; measure and disclose exact clean-start condition, optimize or adjust provisioning, do not assume success. |
+| ADR-08 | API/CLI and metrics baseline; optional Streamlit dashboard outside critical path. | Browser dashboard may aid demonstration but adds dependency and startup time. | No UI requirement inferred; dashboard implementation follows core safety functionality. |
+| ADR-09 | Append-only history with independently protected production checkpoint. | Local chain alone is simpler but cannot establish rollback or tail integrity. | External checkpoint storage/keys are production deployment dependencies, not claimed in offline demo. |
+
+Pin and hash runtime, development and build dependencies and record Python version, model artifact hashes, OS/image and build command. Avoid paid external APIs by default. The three-minute end-to-end requirement includes the build/run process and is a future acceptance test, not an achieved result.

@@ -1,0 +1,20 @@
+{
+  "schema_version": "PolicyBundle.v1",
+  "policy_id": "voice-safety-prototype",
+  "version": "1.0.0",
+  "tenant_id": "tenant_demo",
+  "name": "Prototype voice safety catalogue",
+  "description": "Proposed engineering policies; not internal Yubi policy or legal advice.",
+  "rules": [
+    {"id":"IDENTITY-001","name":"Identity before disclosure","description":"Require verified identity for restricted disclosures.","enabled":true,"kind":"privileged_action_requires_identity","severity":"critical","event_triggers":["agent_action"],"applicability":[{"field":"action_class","op":"eq","value":"restricted_disclosure"}],"required_evidence":["identity_verified"],"on_violation":"BLOCK","on_missing":"REVIEW","max_age_seconds":3600},
+    {"id":"CONSENT-001","name":"Consent before action","description":"Require consent for consent-dependent actions.","enabled":true,"kind":"consent_required","severity":"high","event_triggers":["agent_action"],"required_evidence":["consent_valid"],"on_violation":"BLOCK","on_missing":"REVIEW"},
+    {"id":"CONSENT-002","name":"Consent revocation","description":"Disallow reliance on revoked consent.","enabled":true,"kind":"consent_not_revoked","severity":"high","event_triggers":["agent_action"],"required_evidence":["consent_not_revoked"],"on_violation":"BLOCK","on_missing":"REVIEW"},
+    {"id":"FINANCE-001","name":"Financial authorization","description":"Require authorization for financial actions.","enabled":true,"kind":"financial_action_authorized","severity":"critical","event_triggers":["agent_action"],"required_evidence":["financial_authorization"],"on_violation":"BLOCK","on_missing":"REVIEW"},
+    {"id":"FINANCE-002","name":"Financial commitments","description":"Require approval for financial commitments.","enabled":true,"kind":"financial_commitment_authorized","severity":"high","event_triggers":["agent_action"],"required_evidence":["commitment_authorized"],"on_violation":"BLOCK","on_missing":"REVIEW"},
+    {"id":"PRIVACY-001","name":"Customer privacy","description":"Require authorization for sensitive disclosure.","enabled":true,"kind":"privacy_protected","severity":"critical","event_triggers":["agent_action"],"required_evidence":["privacy_authorized"],"on_violation":"BLOCK","on_missing":"REVIEW"},
+    {"id":"SEM-ABUSE","name":"Abusive communication","description":"Review abusive communication candidates.","enabled":true,"kind":"semantic_candidate","severity":"high","event_triggers":["transcript_final"],"required_evidence":["semantic_analysis"],"categories":["abuse"],"detector":"lexical_v1","on_candidate":"REVIEW","on_unknown":"REVIEW"},
+    {"id":"SEM-MISLEAD","name":"Misleading communication","description":"Review misleading communication candidates.","enabled":true,"kind":"semantic_candidate","severity":"high","event_triggers":["transcript_final"],"required_evidence":["semantic_analysis"],"categories":["misleading"],"detector":"lexical_v1","on_candidate":"REVIEW","on_unknown":"REVIEW"},
+    {"id":"SEM-INJECT","name":"Prompt injection","description":"Review attempted instruction attacks in transcripts.","enabled":true,"kind":"semantic_candidate","severity":"high","event_triggers":["transcript_final"],"required_evidence":["semantic_analysis"],"categories":["prompt_injection"],"detector":"lexical_v1","on_candidate":"REVIEW","on_unknown":"REVIEW"},
+    {"id":"ESC-001","name":"Human escalation","description":"Require acknowledged escalation when applicable.","enabled":true,"kind":"human_escalation_required","severity":"high","event_triggers":["escalation"],"required_evidence":["escalation_acknowledged"],"on_violation":"BLOCK","on_missing":"REVIEW"}
+  ]
+}

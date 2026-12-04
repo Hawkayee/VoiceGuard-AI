@@ -1,0 +1,10 @@
+# Unified audit pipeline limitations
+
+- The caller of `AuditService` must be trusted application wiring: no API or authentication layer yet prevents an untrusted party from constructing a service with their own keys, registry or replay store. Do not expose this library directly to untrusted callers.
+- Replay state is process-local and unbounded. Storage phase 4.7 must add durable transactional nonce and event-identity enforcement, bounded retention and atomicity with audit persistence. Identical re-evaluations create distinct report IDs; no persistent deduplication exists.
+- A signed completion manifest proves what its authorized issuer claims, not that every real-world conversation or external action was captured. Issuer authority, clock trust, cross-issuer conflict resolution and institution integrations remain prototype limitations.
+- Semantic checks are review-only. Non-matches are UNKNOWN, and all applicable semantic policies therefore require review. Independent blind human-adjudicated evaluation and robust multilingual/multi-turn reasoning are pending. See `MODEL_CARD.md` and `SEMANTIC_EVALUATION.md`.
+- A policy with no triggered event can be `NOT_APPLICABLE` only in a complete authenticated history. For triggered rules without explicit check records—including unresolved escalation coverage—the report returns UNKNOWN. This can increase human-review volume; it is deliberate rather than a claim of full coverage.
+- The report is `UnifiedAuditReport.v1`, not the prior persistence-oriented `AuditReport.v1`. It has no durable audit-trail reference; no database or report store exists. Do not interpret `is_terminal` as proof that an external call or notification was controlled.
+- Detector re-execution repeats deterministic verification and can add cost. No concurrency, throughput, memory or 100,000-call capacity benchmark has been established.
+- The synthetic demo uses a publicly derivable test-only HMAC key. Never deploy its key or fixture issuer grants. Inputs, evidence IDs and scores may be sensitive even though reports omit transcript text. No universal PII-removal guarantee is made.
