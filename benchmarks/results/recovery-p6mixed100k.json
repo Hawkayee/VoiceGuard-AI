@@ -1,0 +1,16 @@
+{
+  "description": "Read-only diagnostic of the running synthetic 100,000-submission benchmark after host sleep; snapshot counts are not final run totals.",
+  "job_state_snapshot": {"COMPLETED_attempt_1": 8839, "COMPLETED_attempt_2": 1, "PENDING_attempt_0": 1},
+  "job_recovered_audit_entries": 1,
+  "completed_without_report": 0,
+  "recovered_job": {
+    "accepted_utc": "2026-12-04T11:13:19.405398+00:00",
+    "completed_utc": "2026-12-04T11:33:25.633765+00:00",
+    "attempt": 2,
+    "synthetic_scenario": "baseline",
+    "expected_verdict": "COMPLIANT",
+    "observed_verdict": "COMPLIANT",
+    "expected_outcome_mismatches": 0
+  },
+  "qualification": "The workload driver's timeout observation and final database reconciliation are separate. This is an observed sleep-recovery case, not a full lease stress test."
+}

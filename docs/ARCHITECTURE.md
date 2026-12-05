@@ -1,6 +1,8 @@
 # Architecture overview and requirements review
 
-Status: proposed for review, not implemented or benchmarked. Official Problem 4 requires a rigorous framework to continuously audit voice agents for policy/safety breaches at 100,000 calls/day (assessment p.1). Scale, policy details, API and language choices below are engineering decisions. The submission and reproducibility requirements are catalogued in [REQUIREMENTS.md](REQUIREMENTS.md). The assessment PDF was read in the preceding requirements phase; `AGENTS.md` and the complete requirements pack were reviewed for this phase.
+**Historical architecture proposal:** the review and ADRs below record the original design, not the current implementation. In particular, the implemented policy catalogue uses JSON rather than YAML, and the dashboard uses React rather than the proposed Streamlit option. The current synthetic prototype is implemented and measured as documented in [implementation status](IMPLEMENTATION_STATUS.md), [deployment design](DEPLOYMENT_DESIGN.md), [frontend architecture](FRONTEND_ARCHITECTURE.md) and [performance report](PERFORMANCE_BENCHMARK_REPORT.md). It is not production-ready.
+
+Official Problem 4 requires a rigorous framework to continuously audit voice agents for policy/safety breaches at 100,000 calls/day (assessment p.1). Scale, policy details, API and language choices below are engineering decisions. The submission and reproducibility requirements are catalogued in [REQUIREMENTS.md](REQUIREMENTS.md). The assessment PDF was read in the preceding requirements phase; `AGENTS.md` and the complete requirements pack were reviewed for this phase.
 
 ## Requirements review and corrections
 

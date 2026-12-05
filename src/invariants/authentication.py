@@ -13,7 +13,7 @@ from typing import Mapping, Protocol
 from pydantic import Field, StringConstraints
 from typing import Annotated
 
-from src.models.contracts import CallAuditEvent, ID, StrictModel, Timestamp
+from src.models.contracts import CallAuditEvent, CompletionManifest, ID, SpeechCaptureAttestation, StrictModel, Timestamp
 
 
 class EvidenceStatus(StrEnum):
@@ -64,6 +64,17 @@ def canonical_attestation(event: CallAuditEvent, attestation: Attestation) -> by
         fields.pop("key_id")  # preserves v1 signatures, not suitable for new deployments
     body = {"format": "voiceguard-hmac-v1" if attestation.key_id == "legacy" else "voiceguard-hmac-v2", "event": event.model_dump(mode="json"),
             "attestation": fields}
+    return json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False).encode("utf-8")
+
+
+def canonical_speech_capture(event: CallAuditEvent, attestation: Attestation,
+                             capture: SpeechCaptureAttestation, events_sha256: str) -> bytes:
+    """Bind the capture authority's claim to this call and signed event stream."""
+    body = {"format": "voiceguard-speech-capture-v1", "tenant_id": event.tenant_id,
+            "call_id": event.call_id, "source_id": event.source_id, "end_event_id": event.event_id,
+            "subject": attestation.subject, "scope": attestation.scope,
+            "issued_at": attestation.issued_at.isoformat(), "events_sha256": events_sha256,
+            "capture": capture.model_dump(mode="json", exclude={"signature"})}
     return json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False).encode("utf-8")
 
 
@@ -127,6 +138,43 @@ class HmacEvidenceVerifier:
     def has_scoped_authorization(self) -> bool:
         """Legacy unrestricted keys cannot be used by the audit evaluator."""
         return bool(self.__keys) and not self.__legacy
+
+    def verify_speech_capture(self, event: CallAuditEvent, attestation: Attestation | None,
+                              manifest: CompletionManifest | None, *, transcript_count: int,
+                              clock: datetime) -> str:
+        """Verify separately authorized capture evidence; never trust caller flags."""
+        if manifest is None or manifest.speech_capture is None or attestation is None:
+            return "UNVERIFIED"
+        if self.verify(event, attestation, clock=clock).status != EvidenceStatus.AUTHENTICATED:
+            return "UNVERIFIED"
+        capture = manifest.speech_capture
+        if capture.issuer is None or capture.key_id is None or capture.signature is None or capture.transcript_count is None or capture.status is None:
+            return "UNVERIFIED"
+        record = self.__keys.get((capture.issuer, capture.key_id))
+        if record is None:
+            return "UNVERIFIED"
+        grant = record.grant
+        # A capture authority must be a distinct trust domain from event issuers.
+        # Merely assigning a second issuer name to the caller's key is not separation.
+        shared_event_key = any(other is not record and hmac.compare_digest(other.secret, record.secret)
+                               and other.grant.evidence_types != frozenset({"speech_capture"})
+                               for other in self.__keys.values())
+        if (record.compromised or grant.evidence_types != frozenset({"speech_capture"}) or shared_event_key or
+                event.tenant_id not in grant.tenant_ids or event.source_id not in grant.source_ids or
+                attestation.subject not in grant.subjects or attestation.scope not in grant.action_scopes or
+                attestation.issued_at < record.active_from or attestation.issued_at >= record.expires_at or
+                (record.revoked_at is not None and attestation.issued_at >= record.revoked_at)):
+            return "UNVERIFIED"
+        expected = hmac.new(record.secret, canonical_speech_capture(event, attestation, capture, manifest.events_sha256), hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(expected, capture.signature) or capture.transcript_count != transcript_count:
+            return "UNVERIFIED"
+        if capture.status == "incomplete":
+            return "INCOMPLETE"
+        if capture.status == "no_speech" and transcript_count == 0:
+            return "VERIFIED_NO_SPEECH"
+        if capture.status == "complete" and transcript_count > 0:
+            return "VERIFIED_TRANSCRIPT"
+        return "UNVERIFIED"
 
     def verify(self, event: CallAuditEvent, attestation: Attestation | None, *, clock: datetime) -> EvidenceVerification:
         if clock.tzinfo is None or clock.utcoffset() is None:

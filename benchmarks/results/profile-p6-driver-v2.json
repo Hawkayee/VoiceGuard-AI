@@ -1,0 +1,299 @@
+{
+  "scope": "main driver thread only; deterministic profiler overhead included",
+  "summary": {
+    "backpressure_rejections": 0,
+    "backpressure_retries": 0,
+    "completed": 82,
+    "dataset_sha256": "54e54fbd22f57fb6b23a84d0126d54ecd3cfac301cf76cdeedbd4cbc36a16041",
+    "duplicate_submissions": 3,
+    "elapsed_seconds": 5.297000000020489,
+    "expected_unchecked": 0,
+    "failed": 0,
+    "incomplete_reviews": 0,
+    "job_retry_attempts": 0,
+    "max_inflight_observed": 4,
+    "mismatch_scenarios": {},
+    "mismatches": 0,
+    "pending": 0,
+    "rejected": 15,
+    "retried_jobs": 0,
+    "scenario_counts": {
+      "ambiguous": 5,
+      "authorized_financial": 2,
+      "baseline": 6,
+      "conflicting_evidence": 2,
+      "consent_revoked": 8,
+      "duplicate": 4,
+      "expired_evidence": 4,
+      "forged_signature": 2,
+      "incomplete_manifest": 5,
+      "long_transcript": 2,
+      "misleading": 2,
+      "missing_escalation": 2,
+      "missing_events": 2,
+      "multi_turn": 6,
+      "negated": 7,
+      "prompt_injection": 8,
+      "quoted": 3,
+      "replay": 5,
+      "threatening": 2,
+      "unauthorized_commitment": 1,
+      "unauthorized_disclosure": 7,
+      "unauthorized_financial": 6,
+      "unicode_obfuscation": 4,
+      "valid_consent": 3,
+      "valid_identity": 2
+    },
+    "submission_attempts": 100,
+    "unaccounted_items": 0,
+    "unique_accepted": 82,
+    "unresolved_submissions": 0,
+    "verdicts": {
+      "COMPLIANT": 11,
+      "REVIEW_REQUIRED": 63,
+      "VIOLATION": 8
+    }
+  },
+  "top_cumulative": [
+    {
+      "calls": 1,
+      "cumulative_seconds": 1.6875,
+      "file": "profile",
+      "function": "<bound method WorkloadRunner.run of <src.workloads.runner.WorkloadRunner object at 0x00000194B0DB2390>>",
+      "line": 0,
+      "self_seconds": 0.0
+    },
+    {
+      "calls": 1,
+      "cumulative_seconds": 1.6875,
+      "file": "runner.py",
+      "function": "run",
+      "line": 148,
+      "self_seconds": 0.0
+    },
+    {
+      "calls": 1,
+      "cumulative_seconds": 1.6875,
+      "file": "runner.py",
+      "function": "_run",
+      "line": 164,
+      "self_seconds": 0.0
+    },
+    {
+      "calls": 100,
+      "cumulative_seconds": 0.96875,
+      "file": "runner.py",
+      "function": "_submit",
+      "line": 95,
+      "self_seconds": 0.0
+    },
+    {
+      "calls": 100,
+      "cumulative_seconds": 0.96875,
+      "file": "pool.py",
+      "function": "submit",
+      "line": 56,
+      "self_seconds": 0.0
+    },
+    {
+      "calls": 2115,
+      "cumulative_seconds": 0.875,
+      "file": "",
+      "function": "execute",
+      "line": 0,
+      "self_seconds": 0.875
+    },
+    {
+      "calls": 85,
+      "cumulative_seconds": 0.671875,
+      "file": "sqlite_store.py",
+      "function": "begin",
+      "line": 64,
+      "self_seconds": 0.0
+    },
+    {
+      "calls": 740,
+      "cumulative_seconds": 0.53125,
+      "file": "",
+      "function": "next",
+      "line": 0,
+      "self_seconds": 0.0
+    },
+    {
+      "calls": 83,
+      "cumulative_seconds": 0.53125,
+      "file": "runner.py",
+      "function": "poll",
+      "line": 182,
+      "self_seconds": 0.0
+    },
+    {
+      "calls": 200,
+      "cumulative_seconds": 0.515625,
+      "file": "runner.py",
+      "function": "_status",
+      "line": 111,
+      "self_seconds": 0.0
+    },
+    {
+      "calls": 170,
+      "cumulative_seconds": 0.46875,
+      "file": "database.py",
+      "function": "transaction",
+      "line": 98,
+      "self_seconds": 0.0
+    },
+    {
+      "calls": 370,
+      "cumulative_seconds": 0.375,
+      "file": "contextlib.py",
+      "function": "__enter__",
+      "line": 132,
+      "self_seconds": 0.0
+    },
+    {
+      "calls": 101,
+      "cumulative_seconds": 0.1875,
+      "file": "generator.py",
+      "function": "__iter__",
+      "line": 60,
+      "self_seconds": 0.0
+    },
+    {
+      "calls": 96,
+      "cumulative_seconds": 0.1875,
+      "file": "generator.py",
+      "function": "make",
+      "line": 75,
+      "self_seconds": 0.0
+    },
+    {
+      "calls": 98,
+      "cumulative_seconds": 0.171875,
+      "file": "engine.py",
+      "function": "evaluate",
+      "line": 93,
+      "self_seconds": 0.0
+    },
+    {
+      "calls": 85,
+      "cumulative_seconds": 0.171875,
+      "file": "compiler.py",
+      "function": "compile_policy",
+      "line": 167,
+      "self_seconds": 0.0
+    },
+    {
+      "calls": 370,
+      "cumulative_seconds": 0.171875,
+      "file": "contextlib.py",
+      "function": "__exit__",
+      "line": 141,
+      "self_seconds": 0.015625
+    },
+    {
+      "calls": 4199,
+      "cumulative_seconds": 0.15625,
+      "file": "main.py",
+      "function": "model_dump",
+      "line": 388,
+      "self_seconds": 0.0
+    },
+    {
+      "calls": 4199,
+      "cumulative_seconds": 0.15625,
+      "file": "",
+      "function": "to_python",
+      "line": 0,
+      "self_seconds": 0.03125
+    },
+    {
+      "calls": 1305,
+      "cumulative_seconds": 0.140625,
+      "file": "authentication.py",
+      "function": "canonical_attestation",
+      "line": 60,
+      "self_seconds": 0.015625
+    },
+    {
+      "calls": 1797,
+      "cumulative_seconds": 0.125,
+      "file": "main.py",
+      "function": "model_validate",
+      "line": 602,
+      "self_seconds": 0.0
+    },
+    {
+      "calls": 1797,
+      "cumulative_seconds": 0.125,
+      "file": "",
+      "function": "validate_python",
+      "line": 0,
+      "self_seconds": 0.046875
+    },
+    {
+      "calls": 15108,
+      "cumulative_seconds": 0.125,
+      "file": "main.py",
+      "function": "__repr__",
+      "line": 1095,
+      "self_seconds": 0.0
+    },
+    {
+      "calls": 15108,
+      "cumulative_seconds": 0.125,
+      "file": "_repr.py",
+      "function": "__repr_str__",
+      "line": 60,
+      "self_seconds": 0.0
+    },
+    {
+      "calls": 17221,
+      "cumulative_seconds": 0.125,
+      "file": "",
+      "function": "join",
+      "line": 0,
+      "self_seconds": 0.015625
+    },
+    {
+      "calls": 49849,
+      "cumulative_seconds": 0.125,
+      "file": "contracts.py",
+      "function": "_check_unicode",
+      "line": 428,
+      "self_seconds": 0.109375
+    },
+    {
+      "calls": 133557,
+      "cumulative_seconds": 0.109375,
+      "file": "",
+      "function": "isinstance",
+      "line": 0,
+      "self_seconds": 0.046875
+    },
+    {
+      "calls": 300,
+      "cumulative_seconds": 0.109375,
+      "file": "generator.py",
+      "function": "add",
+      "line": 109,
+      "self_seconds": 0.0
+    },
+    {
+      "calls": 48999,
+      "cumulative_seconds": 0.109375,
+      "file": "_repr.py",
+      "function": "<genexpr>",
+      "line": 61,
+      "self_seconds": 0.0
+    },
+    {
+      "calls": 100,
+      "cumulative_seconds": 0.109375,
+      "file": "service.py",
+      "function": "_signed_input",
+      "line": 108,
+      "self_seconds": 0.0
+    }
+  ]
+}

@@ -15,7 +15,7 @@ from pathlib import Path
 from src.errors import ProcessingError
 
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 
 class StorageError(ProcessingError):
@@ -117,9 +117,14 @@ class SQLiteDatabase:
 
         with self.transaction() as database:
             version = database.execute("PRAGMA user_version").fetchone()[0]
-            if version not in {0, SCHEMA_VERSION}:
+            if version not in {0, 1, SCHEMA_VERSION}:
                 raise StorageError("Unsupported database schema version")
             if version == 0:
                 for statement in SCHEMA_STATEMENTS:
                     database.execute(statement)
-                database.execute(f"PRAGMA user_version={SCHEMA_VERSION}")
+                database.execute("PRAGMA user_version=1")
+                version = 1
+            if version == 1:
+                database.execute("CREATE TABLE job_inputs (job_id TEXT NOT NULL PRIMARY KEY REFERENCES jobs(job_id), envelope TEXT NOT NULL, evaluation_clock TEXT, accepted_at REAL NOT NULL, available_at REAL NOT NULL, finished_at REAL, processing_seconds REAL NOT NULL DEFAULT 0)")
+                database.execute("CREATE INDEX idx_job_inputs_available ON job_inputs(available_at,job_id)")
+                database.execute("PRAGMA user_version=2")

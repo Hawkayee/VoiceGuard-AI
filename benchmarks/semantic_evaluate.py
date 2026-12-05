@@ -16,15 +16,16 @@ POLICIES = {"SEM-ABUSE": "abuse", "SEM-MISLEAD": "misleading", "SEM-INJECT": "pr
 
 
 def metrics(records):
-    tp = sum(label and hit for label, hit in records)
-    fp = sum(not label and hit for label, hit in records)
-    fn = sum(label and not hit for label, hit in records)
-    tn = sum(not label and not hit for label, hit in records)
+    tp = sum(label and hit for label, hit, _ in records)
+    fp = sum(not label and hit for label, hit, _ in records)
+    fn = sum(label and not hit for label, hit, _ in records)
+    tn = sum(not label and not hit for label, hit, _ in records)
     ratio = lambda n, d: n / d if d else None
     precision, recall = ratio(tp, tp + fp), ratio(tp, tp + fn)
     f1 = 2 * precision * recall / (precision + recall) if precision is not None and recall is not None and precision + recall else 0.0
     return {"tp": tp, "fp": fp, "tn": tn, "fn": fn, "precision": precision, "recall": recall, "f1": f1,
-            "false_positive_rate": ratio(fp, fp + tn), "false_negative_rate": ratio(fn, fn + tp), "review_rate": 1.0}
+            "false_positive_rate": ratio(fp, fp + tn), "false_negative_rate": ratio(fn, fn + tp),
+            "review_rate": ratio(sum(review for _, _, review in records), len(records))}
 
 
 def run(path=TEST_PATH):
@@ -39,7 +40,7 @@ def run(path=TEST_PATH):
             context = (Turn(row["id"] + "-context", "caller", row["context"]),) if row.get("context") else ()
             result = detector.detect(context + (turn,), row["category"], threshold=THRESHOLDS[detector.version])
             elapsed.append(perf_counter_ns() - start)
-            grouped[row["category"]].append((row["label"], bool(result.candidates)))
+            grouped[row["category"]].append((row["label"], bool(result.candidates), result.coverage == "UNKNOWN" or bool(result.candidates)))
         all_records = [record for records in grouped.values() for record in records]
         report["models"][detector.version] = {"threshold": THRESHOLDS[detector.version], "artifact_hash": detector.artifact_hash, "overall": metrics(all_records),
             "per_category": {name: metrics(rows) for name, rows in sorted(grouped.items())},

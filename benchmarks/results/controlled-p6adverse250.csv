@@ -1,0 +1,2 @@
+namespace,profile,workers,capacity,submission_attempts,unique_accepted,completed,failed,pending,mismatches,elapsed_seconds,completed_audits,end_to_end_p95_seconds,human_review_rate
+p6adverse250,adversarial,2,8,51.78127588960912,22.36951118431114,108,0,0,0,4.828000000095926,22.36951118431114,0.1269991397857666,1.0

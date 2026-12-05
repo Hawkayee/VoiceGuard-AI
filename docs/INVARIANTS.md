@@ -49,6 +49,12 @@ An invariant is a property that must hold for every reachable persisted state, i
 
 ## 5. Capacity and recovery invariants
 
+### INV-19 — authenticated speech coverage
+
+When the pinned policy has conversational rules triggered by transcripts, a current COMPLIANT result additionally requires an authenticated capture claim from a separately authorized capture-only key with distinct key material. The claim is bound to the call and signed event-manifest digest and must either assert complete capture with the exact positive transcript count, or assert no speech with a zero count. Missing, forged, unauthorized, incomplete or contradictory capture yields REVIEW_REQUIRED; an independently confirmed deterministic BLOCK still yields VIOLATION. Supported reads of legacy COMPLIANT reports without coverage evidence present REVIEW_REQUIRED without changing the immutable stored report. `complete` on the current report still describes structural event-history completeness; `speech_coverage` is the separate capture assertion status.
+
+This proves only that an authorized capture service signed the claim and that its count matches the supplied event stream. It cannot prove that the capture service detected or transcribed all real-world speech; that upstream trust remains an explicit limitation.
+
 | ID | Formal statement | Safety meaning | Test oracle |
 |---|---|---|---|
 | INV-16 Accepted-input accountability | For each accepted unique idempotency key `k` in a bounded test window, eventually exactly one of `processed(k)`, `rejected_conflict(k)`, or `explicit_failure(k)` exists; `lost(k)=false`. | Load or restart cannot silently discard an accepted audit event. | Generate a disclosed 100,000-call workload with retries/restarts; reconcile input key ledger to output/audit ledger. |

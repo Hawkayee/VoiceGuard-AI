@@ -1,6 +1,62 @@
 # AI assistance audit log
 
-The Codex assistant was used during requirements, architecture and implementation. No independently verified AI-generated implementation error and fix has yet been recorded. Add a genuine incident with reproduction, diagnosis, correction and verification when one occurs; do not invent one to satisfy the assessment.
+## Approved candidate: staged whitespace correction
+
+The earlier `git diff --check` did not inspect the then-untracked `SUBMISSION.md`. Once staged, `git diff --cached --check` found trailing spaces in its Markdown header. The assistant replaced them with blank lines and repeated the staged check. The candidate details and assertions were preserved.
+
+## Phase 9: architecture-status correction
+
+The earlier assistant-authored architecture overview continued to say the project was unimplemented and described YAML policies and a Streamlit dashboard. The Phase 9 review compared it with the JSON policy catalogue, React frontend and actual deployment, then labeled the original design as historical and linked to the implemented architecture and status. This corrects documentation; no safety behavior changed. Exact prior-session model identities were not recorded and are not inferred.
+
+## Phase 8: deployment corrections
+
+The first assistant-written assessment used SQLite's connection context manager as though it closed the connection. Windows then failed temporary-directory cleanup with `WinError 32`. `contextlib.closing` now closes it, and the Windows and Linux assessments passed. The first container-volume smoke test assumed host port 8000 was free and failed to bind; Compose now allows `VOICEGUARD_PORT` and the smoke test uses an unused port, after which restart persistence passed. An initial sandboxed frontend test returned `spawn EPERM`; it passed in the permitted execution context. These were observed errors, not changes to safety assertions.
+
+## Phase 7: dashboard implementation corrections
+
+The first offline npm installation failed because a required registry metadata entry was absent from the cache. The pinned dependencies were installed through the permitted package registry and the lockfile was generated. The first sandboxed production build failed with `spawn EPERM` while launching esbuild; the same build succeeded in the permitted execution context. No dependency was silently substituted.
+
+The first frontend test run failed because jsdom did not implement `ResizeObserver`, which Recharts expects. A test-only shim was added; the chart behavior is separately exercised in real Chrome. In the first browser run, a text selector matched a hidden verdict `<option>` instead of the table result. The selector was scoped to the table and the end-to-end flow passed. A mobile screenshot was initially captured during the sidebar's closing transition, and a benchmark chart screenshot caught its initial animation frame. The browser test now waits for the sidebar to close, and chart entrance animation is disabled so recorded values are displayed immediately.
+
+The first one-command launcher pointed Vite at the repository root instead of `frontend`, so both ports listened but the UI readiness request returned 404 and the launcher test timed out. The Vite child now starts in the frontend directory; a repeat verified the frontend and authenticated backend session in 1.77 seconds with dependencies already installed.
+
+Implementation review also found that the first end-date filter stopped at `23:59:59.000Z`, excluding records in the last fractional second of the selected UTC day. The bound now includes `.999Z`, and the frontend filtering test checks the actual query. A metrics-access failure now shows an unavailable state rather than implying that the verdict distribution is empty.
+
+## Phase 6: measurement mistakes
+
+The first Windows memory sampler passed a pointer-sized process handle to an undeclared ctypes function, causing `OverflowError` in the new measurement test. Declaring the Win32 argument types fixed it; the regression passed. The first API instrumentation looked only at direct FastAPI dependencies and raised `StopIteration` because authentication is nested under role authorization. The lookup was corrected and an authenticated concurrent-client integration test now verifies observations and durable reconciliation.
+
+An early live checkpoint exposed only the runner's `pending` counter, which counts timed-out observations and omits currently in-flight jobs; presenting that as total outstanding would be misleading. Later checkpoints separately report accepted minus completed and failed as `outstanding_at_checkpoint`. The medium run used the earlier checkpoint format, so its in-flight count must be derived from those counters.
+
+The initial threaded `cProfile` output contained inconsistent timings, including self time greater than cumulative time and worker functions in a purported driver-only profile. It is retained as invalid evidence and was not used to justify optimization. A first deterministic-profile rerun used process CPU time and could include worker-thread CPU during driver intervals; the final rerun uses `time.thread_time` and explicitly excludes worker CPU and wall-clock waiting. An attempt to enumerate installed packages with `pip` also failed because this environment does not include pip; the harness uses standard-library package metadata instead.
+
+## Pre-benchmark: speech-coverage and pacing corrections
+
+The assistant's earlier audit implementation treated a signed start/end-only event stream as evidence that transcript policies were not applicable. The targeted regression reproduced a COMPLIANT result without a speech-capture assertion. Current evaluations require a separately authorized capture-only HMAC key, distinct from event-signing secrets, and signed claims bound to the call/manifest; missing or inconsistent coverage now requires review without overriding a confirmed BLOCK. Old immutable reports lacking coverage are conservatively presented as review through supported reads. A signed claim remains only as trustworthy as its capture issuer.
+
+The first full test run after the correction also exposed an existing Windows pacing failure: the workload throttle assumed one sleep always reached its deadline, while an observed run finished the timing test early. The throttle now rechecks the monotonic deadline and sleeps again when necessary; the timing assertion was not weakened.
+
+## Phase 5: privacy and measurement corrections
+
+The assistant's earlier API implementation copied caller-controlled call/event identifiers into supposedly redacted responses. An adversarial synthetic identifier reproduced the leak in job status. API output now uses keyed per-instance references, and regression tests verify job, report, violation and evidence paths; the stored originals remain plaintext and references change on restart.
+
+The earlier assistant-generated workload CLI discarded partial results after an exception. Failure now retains partial counts and a sanitized failure type, writes them when an output directory is specified and exits nonzero. The prior semantic benchmark also hardcoded review rate to 1.0 even for zero observations; it now computes the rate from recorded detector routing, with an empty-input regression test. These fixes do not make the assistant-authored labels independently adjudicated.
+
+## Step 4.10: direct-mode accounting correction
+
+The assistant's first workload runner counted incomplete reports from the direct unified pipeline as intake rejections. Inspection showed that this adapter actually returns an incomplete review, whereas persistent worker/API intake rejects the same invalid histories. The runner now records `incomplete_reviews` for direct mode and marks the intake expectation unchecked, while preserving explicit worker/API rejection counts. Regression tests cover forged signatures, replay and incomplete manifests. The initial dataset fingerprint also omitted the scenario label; the final fingerprint includes the ordered index, label and envelope, and tests verify agreement between manifest and runner.
+
+## Step 4.9: metrics scope correction
+
+The assistant's first API metrics query counted all tenant reports while accepted-job counts included only jobs with durable worker input. A database containing older synchronous reports could therefore show more completed audits than accepted jobs and inflate the human-review rate. Review of the SQL exposed the mismatch; verdict and review queries now join the worker-input table, matching the accepted-job population. The full integration suite and live local demonstration passed after the correction. Legacy synchronous reports remain retrievable, but are excluded from these worker metrics.
+
+During Step 4.9 integration review, the existing assistant-generated worker claim and expired-lease recovery query was found to scan jobs for every tenant in a shared database. A pool could consequently claim another tenant's job with the wrong verifier and consume its retries. Pool claims and recovery are now scoped to the configured policy tenant; a regression test verifies that another tenant's pending and expired processing jobs remain untouched. This is isolation within the prototype and does not establish production multi-tenant deployment readiness.
+
+## Step 4.7 foundation: test connection lifetime
+
+The assistant initially used `with sqlite3.connect(...)` to seed an unsupported schema version. On Windows the test assertions passed but teardown failed with `WinError 32` because the connection context manager commits or rolls back without closing the connection. The test now explicitly closes it in `finally`; the following Python 3.12 suite passed. This was a test-harness defect, not a database storage failure.
+
+The Codex assistant was used during requirements, architecture and implementation. The entries below record observed errors, diagnoses and corrections; they are not independent audits of the system.
 
 ## Step 4.1: proposed setup command corrected before delivery
 

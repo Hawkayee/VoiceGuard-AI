@@ -1,0 +1,200 @@
+{
+  "configuration": {
+    "capacity": 8,
+    "concurrency": 4,
+    "count": 100000,
+    "dataset_version": "synthetic-v2",
+    "detectors": [
+      "lexical_v1"
+    ],
+    "evaluation_clock": "2026-01-01T01:00:00+00:00",
+    "lease_seconds": 60,
+    "mode": "worker",
+    "namespace": "p6mixed100k",
+    "policy_fingerprint": "sha256:7a8344946204c561155026ad2d96401681eca125faea0a46a7470da34b9454f2",
+    "profile": "mixed-daily",
+    "seed": 104,
+    "weights": {
+      "ambiguous": 1,
+      "authorized_financial": 1,
+      "baseline": 1,
+      "conflicting_evidence": 1,
+      "consent_revoked": 1,
+      "duplicate": 1,
+      "expired_evidence": 1,
+      "forged_signature": 1,
+      "incomplete_manifest": 1,
+      "long_transcript": 1,
+      "misleading": 1,
+      "missing_escalation": 1,
+      "missing_events": 1,
+      "multi_turn": 1,
+      "negated": 1,
+      "prompt_injection": 1,
+      "quoted": 1,
+      "replay": 1,
+      "threatening": 1,
+      "unauthorized_commitment": 1,
+      "unauthorized_disclosure": 1,
+      "unauthorized_financial": 1,
+      "unicode_obfuscation": 1,
+      "valid_consent": 1,
+      "valid_identity": 1
+    },
+    "workers": 2
+  },
+  "cpu": {
+    "host_capacity_percent": 0.7219469001191068,
+    "one_core_percent": 11.551150401905709,
+    "process_seconds": 2254.46875
+  },
+  "database": {
+    "completed_report_disagreements": 0,
+    "end_to_end_seconds": {
+      "count": 79848,
+      "p50": 0.08500242233276367,
+      "p95": 0.14889836311340332,
+      "p99": 0.20170378684997559
+    },
+    "file_bytes": {
+      "-shm": 0,
+      "-wal": 0,
+      "database": 1531379712
+    },
+    "first_queue_wait_seconds": {
+      "count": 79848,
+      "p50": 0.055780649185180664,
+      "p95": 0.09992861747741699,
+      "p99": 0.12751102447509766
+    },
+    "foreign_key_errors": 0,
+    "replay_rows": 267263,
+    "replay_without_report": 0,
+    "reports": 79848,
+    "states": {
+      "COMPLETED": 79848
+    },
+    "successful_attempt_processing_seconds": {
+      "count": 79848,
+      "p50": 0,
+      "p95": 0.01600000006146729,
+      "p99": 0.01600000006146729
+    },
+    "verdicts": {
+      "COMPLIANT": 11920,
+      "REVIEW_REQUIRED": 63967,
+      "VIOLATION": 3961
+    }
+  },
+  "environment": {
+    "cpu_model": "13th Gen Intel(R) Core(TM) i5-13500H",
+    "dependencies": {
+      "annotated-doc": "0.0.7",
+      "annotated-types": "0.8.0",
+      "anyio": "4.16.0",
+      "attrs": "26.1.0",
+      "certifi": "2026.11.20",
+      "click": "8.5.1",
+      "colorama": "0.4.6",
+      "editables": "0.5",
+      "fastapi": "0.128.8",
+      "h11": "0.16.0",
+      "hatchling": "1.27.0",
+      "httpcore": "1.0.9",
+      "httpx": "0.28.1",
+      "hypothesis": "6.131.9",
+      "idna": "3.21",
+      "iniconfig": "2.3.1",
+      "packaging": "26.4",
+      "pathspec": "1.1.1",
+      "pluggy": "1.7.0",
+      "pydantic": "2.10.6",
+      "pydantic_core": "2.27.2",
+      "pytest": "8.3.5",
+      "sortedcontainers": "2.4.0",
+      "starlette": "0.52.1",
+      "trove-classifiers": "2026.9.21.13",
+      "typing-inspection": "0.4.5",
+      "typing_extensions": "4.16.0",
+      "uvicorn": "0.34.3"
+    },
+    "disk_free_bytes": 136808800256,
+    "logical_cpus": 16,
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.13 (main, Jun 11 2026, 04:05:29) [MSC v.1944 64 bit (AMD64)]",
+    "ram_available_bytes": 3209699328,
+    "ram_total_bytes": 16852574208,
+    "sqlite": "3.53.1"
+  },
+  "human_review_rate": 0.801119641314013,
+  "memory": {
+    "peak_working_set_bytes": 50581504,
+    "working_set_bytes": 46956544
+  },
+  "phase": "complete",
+  "queue_samples": {
+    "count": 335,
+    "max_active_workers": 2,
+    "max_nonterminal": 4,
+    "max_queued": 4
+  },
+  "rates_per_second": {
+    "completed_audits": 4.091095545861814,
+    "submission_attempts": 5.1236684482345165,
+    "unique_accepted": 4.091146782546296
+  },
+  "summary": {
+    "backpressure_rejections": 0,
+    "backpressure_retries": 0,
+    "completed": 79847,
+    "dataset_sha256": "7160542eb0da8fc7aca409868d413fc8277929f05a2ab6bccc26a710b1e2fb7e",
+    "duplicate_submissions": 3393,
+    "elapsed_seconds": 19517.265999999945,
+    "expected_unchecked": 1,
+    "failed": 0,
+    "incomplete_reviews": 0,
+    "job_retry_attempts": 0,
+    "max_inflight_observed": 4,
+    "mismatch_scenarios": {},
+    "mismatches": 0,
+    "pending": 1,
+    "rejected": 16759,
+    "retried_jobs": 0,
+    "scenario_counts": {
+      "ambiguous": 3970,
+      "authorized_financial": 3902,
+      "baseline": 3990,
+      "conflicting_evidence": 4099,
+      "consent_revoked": 3961,
+      "duplicate": 4119,
+      "expired_evidence": 3934,
+      "forged_signature": 3972,
+      "incomplete_manifest": 4064,
+      "long_transcript": 3986,
+      "misleading": 4038,
+      "missing_escalation": 3905,
+      "missing_events": 4069,
+      "multi_turn": 4048,
+      "negated": 4043,
+      "prompt_injection": 4012,
+      "quoted": 4029,
+      "replay": 3928,
+      "threatening": 4057,
+      "unauthorized_commitment": 3993,
+      "unauthorized_disclosure": 3988,
+      "unauthorized_financial": 3954,
+      "unicode_obfuscation": 4009,
+      "valid_consent": 3992,
+      "valid_identity": 3938
+    },
+    "submission_attempts": 100000,
+    "unaccounted_items": 0,
+    "unique_accepted": 79848,
+    "unresolved_submissions": 0,
+    "verdicts": {
+      "COMPLIANT": 11919,
+      "REVIEW_REQUIRED": 63967,
+      "VIOLATION": 3961
+    }
+  }
+}

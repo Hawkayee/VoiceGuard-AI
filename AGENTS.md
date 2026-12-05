@@ -41,3 +41,20 @@ Build an AI Voice Agent Safety & Invariant Verification.
 
 Requirements -> Architecture -> Implementation -> Testing -> Benchmarking -> Documentation.
 Do not implement before requirements and architecture are reviewed.
+
+## Mandatory implementation reporting
+
+Apply these instructions after every implementation task in all future implementation phases:
+
+1. Update `docs/IMPLEMENTATION_STATUS.md` with the current implementation status, the exact components implemented, and all files modified for the task.
+2. Record actual test commands, runtime versions, test counts, and execution results. Report failures and tests that could not be run accurately.
+3. Record known bugs, limitations, incomplete features, and blockers, and state whether the current implementation phase is complete, partial, or blocked.
+4. Update `docs/TRACEABILITY_MATRIX.md` whenever requirement coverage changes.
+5. Update `docs/AI_ASSISTANCE_LOG.md` with genuine AI-generated mistakes and their technical fixes when applicable.
+6. Update `README.md` whenever execution commands or configuration change.
+7. Verify that documentation matches the actual source code.
+8. Never report a task as completed without implementing and verifying it.
+
+Before finishing each implementation task, explicitly reopen `docs/IMPLEMENTATION_STATUS.md` and verify that its latest section contains the current task results.
+
+Maintain `docs/PROJECT_ROADMAP.md` and `docs/IMPLEMENTATION_STATUS.md` after every task, reflecting verified progress, outstanding work and blockers. Do not mark phases complete without evidence.

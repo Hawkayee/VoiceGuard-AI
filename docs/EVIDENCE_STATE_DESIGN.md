@@ -1,5 +1,13 @@
 # Step 4.4 evidence and state prototype
 
+## Pre-benchmark speech-capture correction
+
+This section supersedes earlier no-transcript behavior. When transcript-triggered conversational rules exist, the unified audit requires a separate capture authority's HMAC assertion in the signed call-end manifest. A `VerificationKey` must have exactly the `speech_capture` evidence grant, match the tenant, source, subject and scope, be valid at the end attestation time, and use key material distinct from configured event-issuer keys. The signature binds the call, end event, signed subject/scope, end-attestation time, preceding-events digest, status and transcript count. Trusted application wiring must provide that key; caller-supplied flags or an event-issuer signature alone cannot establish capture.
+
+`complete` capture is accepted only with a positive matching transcript-event count; `no_speech` only with zero; `incomplete`, missing, inconsistent or unverifiable capture gives REVIEW_REQUIRED unless an independently confirmed BLOCK gives VIOLATION. The report's `speech_coverage` field exposes the result; its `complete` field continues to mean structural authenticated history, not complete speech coverage. Old immutable COMPLIANT reports lacking capture evidence are presented as REVIEW_REQUIRED through supported report reads and API filters/metrics. The original historical SQL record is unchanged.
+
+The claim is an authenticated upstream assertion, not independent proof of audio capture, transcription quality or absence of omitted speech. This prototype does not inspect audio or supply production capture credentials. The synthetic fixture's separate capture key is public test material.
+
 ## Step 4.4.2 hardening (supersedes earlier behavior)
 
 `evaluate` now requires a scoped `HmacEvidenceVerifier`, a nonempty trusted `required_sources` set and a replay-store implementation. The legacy unrestricted key mapping remains available only to the verifier's low-level compatibility API; the normal audit entry point rejects it. The evaluator also rejects arbitrary verifier implementations until a trusted provider-registration mechanism is designed. Keys, issuer grants, expected sources and replay store must be supplied by trusted application wiring, never derived from caller input. There is no API in this phase to enforce that operational boundary.

@@ -1,5 +1,13 @@
 # Concurrency, idempotency and recovery
 
+## Implemented worker pool (Step 4.8)
+
+Step 4.9 additionally scopes worker claims and expired-lease recovery to the pool's configured policy tenant, preventing one tenant's pool from consuming another tenant's jobs in a shared database. The admission capacity remains shared by worker jobs in that database. This is a local prototype, not a production multi-tenant service.
+
+`WorkerPool` admits each verified complete signed envelope in a short transaction with its call, immutable policy snapshot and job. `job_inputs` holds the envelope and availability time; the admission limit counts pending, retrying and processing worker jobs across pools sharing the database. Duplicate submissions return the existing job ID. Batch admission is per item and reports backpressure individually. The fixed worker threads atomically select and claim eligible jobs, increment the lease token and process outside the write transaction. Completion uses the existing fenced transaction for replay, report and job state. An expired lease is reclaimed on a later poll; a stale worker cannot commit. Failures retry with bounded attempts and exponential backoff. Shutdown stops new claims and waits for running work; unclaimed jobs stay durable.
+
+This stores raw signed envelopes locally and has no encryption, retention, identity or authorization layer. Use synthetic data only until appropriate protections are designed. Existing version 1 jobs without stored input require resubmission. Lease renewal is not implemented, so choose a lease exceeding typical evaluation duration and expect duplicate computation after expiry. Explicit test clocks are for synthetic demonstrations; normal work uses the current clock. Metrics count distinct persisted jobs, not duplicate submissions; processing duration covers successful final attempts and throughput is since pool construction. Neither the local workload nor these metrics establish 100,000-call capacity.
+
 SQLite serializes writers; API and worker use independent connections, WAL and short transactions. Database uniqueness, rather than in-memory locks, protects concurrent requests and multiple local workers. Start with one worker and benchmark before raising concurrency. Never keep a transaction open during semantic inference.
 
 ## Event and job lifecycle

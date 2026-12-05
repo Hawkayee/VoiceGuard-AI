@@ -1,0 +1,163 @@
+{
+  "configuration": {
+    "capacity": 8,
+    "concurrency": 4,
+    "count": 100000,
+    "dataset_version": "synthetic-v2",
+    "detectors": [
+      "lexical_v1"
+    ],
+    "evaluation_clock": "2026-01-01T01:00:00+00:00",
+    "keep_awake": true,
+    "lease_seconds": 60,
+    "mode": "worker",
+    "namespace": "p6distinct100k",
+    "policy_fingerprint": "sha256:7a8344946204c561155026ad2d96401681eca125faea0a46a7470da34b9454f2",
+    "profile": "valid-distinct",
+    "seed": 105,
+    "weights": {
+      "authorized_financial": 1,
+      "baseline": 1,
+      "consent_revoked": 1,
+      "long_transcript": 1,
+      "multi_turn": 3
+    },
+    "workers": 2
+  },
+  "cpu": {
+    "host_capacity_percent": 3.2532983033301184,
+    "one_core_percent": 52.052772853281894,
+    "process_seconds": 3072.984375
+  },
+  "database": {
+    "completed_report_disagreements": 0,
+    "end_to_end_seconds": {
+      "count": 100000,
+      "p50": 0.07934355735778809,
+      "p95": 0.1310746669769287,
+      "p99": 0.17098617553710938
+    },
+    "file_bytes": {
+      "-shm": 0,
+      "-wal": 0,
+      "database": 2063654912
+    },
+    "first_queue_wait_seconds": {
+      "count": 100000,
+      "p50": 0.049230337142944336,
+      "p95": 0.09215331077575684,
+      "p99": 0.1148521900177002
+    },
+    "foreign_key_errors": 0,
+    "lease_recoveries": 0,
+    "replay_rows": 400026,
+    "replay_without_report": 0,
+    "reports": 100000,
+    "retried_jobs": 0,
+    "states": {
+      "COMPLETED": 100000
+    },
+    "successful_attempt_processing_seconds": {
+      "count": 100000,
+      "p50": 0,
+      "p95": 0.01600000006146729,
+      "p99": 0.01600000006146729
+    },
+    "verdicts": {
+      "COMPLIANT": 14306,
+      "REVIEW_REQUIRED": 71498,
+      "VIOLATION": 14196
+    }
+  },
+  "environment": {
+    "cpu_model": "13th Gen Intel(R) Core(TM) i5-13500H",
+    "dependencies": {
+      "annotated-doc": "0.0.7",
+      "annotated-types": "0.8.0",
+      "anyio": "4.16.0",
+      "attrs": "26.1.0",
+      "certifi": "2026.11.20",
+      "click": "8.5.1",
+      "colorama": "0.4.6",
+      "editables": "0.5",
+      "fastapi": "0.128.8",
+      "h11": "0.16.0",
+      "hatchling": "1.27.0",
+      "httpcore": "1.0.9",
+      "httpx": "0.28.1",
+      "hypothesis": "6.131.9",
+      "idna": "3.21",
+      "iniconfig": "2.3.1",
+      "packaging": "26.4",
+      "pathspec": "1.1.1",
+      "pluggy": "1.7.0",
+      "pydantic": "2.10.6",
+      "pydantic_core": "2.27.2",
+      "pytest": "8.3.5",
+      "sortedcontainers": "2.4.0",
+      "starlette": "0.52.1",
+      "trove-classifiers": "2026.9.21.13",
+      "typing-inspection": "0.4.5",
+      "typing_extensions": "4.16.0",
+      "uvicorn": "0.34.3"
+    },
+    "disk_free_bytes": 134759792640,
+    "logical_cpus": 16,
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.13 (main, Jun 11 2026, 04:05:29) [MSC v.1944 64 bit (AMD64)]",
+    "ram_available_bytes": 2819108864,
+    "ram_total_bytes": 16852574208,
+    "sqlite": "3.53.1"
+  },
+  "human_review_rate": 0.71498,
+  "memory": {
+    "peak_working_set_bytes": 51007488,
+    "working_set_bytes": 24608768
+  },
+  "phase": "complete",
+  "queue_samples": {
+    "count": 392,
+    "max_active_workers": 2,
+    "max_nonterminal": 3,
+    "max_queued": 3
+  },
+  "rates_per_second": {
+    "completed_audits": 16.938834208449855,
+    "submission_attempts": 16.938834208449855,
+    "unique_accepted": 16.938834208449855
+  },
+  "summary": {
+    "backpressure_rejections": 0,
+    "backpressure_retries": 0,
+    "completed": 100000,
+    "dataset_sha256": "ebe472d0085ab3554c278a62d1febfa12a261ca6c67480cdc30fc1b2992532f2",
+    "duplicate_submissions": 0,
+    "elapsed_seconds": 5903.594000000041,
+    "expected_unchecked": 0,
+    "failed": 0,
+    "incomplete_reviews": 0,
+    "job_retry_attempts": 0,
+    "max_inflight_observed": 4,
+    "mismatch_scenarios": {},
+    "mismatches": 0,
+    "pending": 0,
+    "rejected": 0,
+    "retried_jobs": 0,
+    "scenario_counts": {
+      "authorized_financial": 14312,
+      "baseline": 14306,
+      "consent_revoked": 14196,
+      "long_transcript": 14182,
+      "multi_turn": 43004
+    },
+    "submission_attempts": 100000,
+    "unaccounted_items": 0,
+    "unique_accepted": 100000,
+    "unresolved_submissions": 0,
+    "verdicts": {
+      "COMPLIANT": 14306,
+      "REVIEW_REQUIRED": 71498,
+      "VIOLATION": 14196
+    }
+  }
+}

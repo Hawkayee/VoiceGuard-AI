@@ -1,0 +1,23 @@
+services:
+  app:
+    build: .
+    init: true
+    ports:
+      - "127.0.0.1:${VOICEGUARD_PORT:-8000}:8000"
+    environment:
+      VOICEGUARD_ENVIRONMENT: development
+      VOICEGUARD_DEMO_MODE: "1"
+      VOICEGUARD_API_CREDENTIALS: ${VOICEGUARD_API_CREDENTIALS:-}
+      VOICEGUARD_DB_PATH: /data/voiceguard.sqlite3
+    volumes:
+      - voiceguard_data:/data
+    stop_grace_period: 45s
+  assessment:
+    profiles: [assessment]
+    build: .
+    init: true
+    command: ["python", "-m", "examples.assessment_demo"]
+    healthcheck:
+      disable: true
+volumes:
+  voiceguard_data:

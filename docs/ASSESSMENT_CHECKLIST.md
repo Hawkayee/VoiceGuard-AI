@@ -1,0 +1,25 @@
+# Final assessment requirements checklist
+
+Source: original four-page `VIT X Yubi Assignment  (1).pdf`, reviewed again during Phase 9. IDs map to [REQUIREMENTS.md](REQUIREMENTS.md). Status describes the current working tree, not an approved commit or a claim of production readiness.
+
+| Official requirement | Evidence | Status / remaining qualification |
+|---|---|---|
+| OFF-01–03: validation framework, continuous auditing and policy/safety breaches | `src/audit/`, `src/invariants/`, `src/workers/`, `src/api/`, [invariants](INVARIANTS.md) | Prototype implemented for submitted synthetic histories; real upstream coverage and production integration unverified. |
+| OFF-04: 100,000 daily calls | [performance report](PERFORMANCE_BENCHMARK_REPORT.md) | 100,000 distinct synthetic calls completed in 5,903.594 s. Accelerated synthetic measurement, not a 24-hour production endurance proof. |
+| OFF-05: stack/tool choice and permitted AI assistance | `pyproject.toml`, `frontend/package-lock.json`, [AI log](AI_ASSISTANCE_LOG.md) | Documented; AI model identities for prior sessions are incomplete. |
+| OFF-06: defend decisions live | [architecture](ARCHITECTURE.md), [scalability limits](SCALABILITY_LIMITS.md), [submission](../SUBMISSION.md) | Written material exists; live defense remains the candidate's responsibility. |
+| OFF-07: README with flow and commands | [README](../README.md) | Present; exact-commit execution pending. |
+| OFF-08 and OFF-18: submission format, header and at most 800 words | [SUBMISSION.md](../SUBMISSION.md) | Eight specified sections and user-provided identity are present. The intended repository is not yet confirmed created, and final SHA is pending. Word count is recorded in Phase 9 status. |
+| OFF-09: Dockerfile or pinned lockfile | `Dockerfile`, `requirements.lock`, `frontend/package-lock.json` | Present; base images pinned by digest. |
+| OFF-10: modular source in `src/` | `src/` | Present in working tree; much is currently untracked. |
+| OFF-11 and OFF-14: unit, edge and invariant tests | `tests/`, `frontend/tests/`, [invariant report](INVARIANT_VERIFICATION_REPORT.md) | Previous full run: 360 backend and six frontend tests; exact approved checkout not yet tested. |
+| OFF-12: one command builds and runs sample within three minutes | `docker compose run --build --rm assessment`, [timings](DEPLOYMENT_VERIFICATION.md) | Initial cold-image working-tree run 67.745 s; final cached working-tree run 8.006 s. Exact final commit and cold final image not yet measured. |
+| OFF-13: strict reproducibility and successful initialization | `requirements.lock`, `frontend/package-lock.json`, `Dockerfile`, [timings](DEPLOYMENT_VERIFICATION.md) | Hash-locked Python, npm lock and digest-pinned base images built in an isolated container from the working tree; exact-commit clean checkout remains pending. |
+| OFF-15: generalization and adversarial inputs; no hardcoded solutions | [adversarial report](ADVERSARIAL_TEST_REPORT.md), `tests/`, synthetic fixtures | Bounded adversarial tests exist; no claim of independently verified semantic generalization. Scenario expected values are test oracles, not lookup-based evaluator output. |
+| OFF-16: freeze and deadline | Git history and candidate's official instructions | No final commit or push made. PDF says Sunday 5:00 PM IST but supplies no calendar date; confirm the applicable date with the coordinator. |
+| OFF-17: submit identity, Problem 4, accessible repository and frozen SHA to coordinator | Header in [SUBMISSION.md](../SUBMISSION.md) and private-access process in [publishing guide](GITHUB_PUBLISHING.md) | User supplied candidate identity and intended repository `Hawkayee/VoiceGuard-AI`; creation/access, reviewer handles, candidate commit and coordinator submission remain unverified. |
+| OFF-19: identify AI tools and a real mistake with diagnosis/fix | [AI assistance log](AI_ASSISTANCE_LOG.md), section 8 of submission | Genuine defects and fixes recorded; exact model names for previous sessions were not retained and must not be invented. |
+| OFF-20: benchmark parameters and data assumptions | [performance report](PERFORMANCE_BENCHMARK_REPORT.md), [methodology](BENCHMARK_METHODOLOGY.md), section 6 of submission | Synthetic workload, machine and measurement boundaries documented; figures are not a production claim. |
+| OFF-21: 10× bottlenecks and remediation | [scalability limits](SCALABILITY_LIMITS.md), section 7 of submission | SQLite writer, storage, detector and review limitations and migration options documented; million-call results are projections. |
+
+The PDF asks for a target SHA inside the submitted file and a frozen target SHA in the coordinator submission. A commit cannot normally contain its own final hash: inserting it changes the commit. Keep the header explicitly pending, report the approved frozen SHA separately to the coordinator, and confirm with the coordinator whether that satisfies the header requirement. Do not substitute a parent or pre-approval SHA as the target.

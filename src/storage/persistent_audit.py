@@ -9,6 +9,7 @@ from dataclasses import replace
 from datetime import datetime, timezone
 
 from src.audit.service import AuditReport, AuditService, Coverage, EngineError, _signed_input
+from src.audit.coverage import safe_stored_report
 from src.errors import ValidationError
 from src.invariants.authentication import EvidenceStatus
 from src.invariants.engine import evaluate
@@ -18,7 +19,7 @@ from src.storage.sqlite_store import SQLiteStore, StorageError
 
 
 def _decode_report(text: str) -> AuditReport:
-    data = json.loads(text)
+    data = json.loads(safe_stored_report(text))
     for key in ("findings", "deterministic_findings", "semantic_findings", "detector_versions"):
         data[key] = tuple(data[key])
     data["policy_coverage"] = tuple(Coverage(item["policy_id"], item["outcome"], tuple(item["event_ids"])) for item in data["policy_coverage"])

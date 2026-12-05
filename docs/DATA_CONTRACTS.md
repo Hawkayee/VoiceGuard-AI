@@ -1,5 +1,11 @@
 # Proposed Data Contracts
 
+## Implemented capture-attestation extension
+
+The existing signed call-end completion manifest may additionally include `speech_capture` with `issuer`, `key_id`, `status`, `transcript_count` and `signature`. A missing or incomplete claim is parseable but cannot establish capture. `status` is `complete`, `no_speech` or `incomplete`; trusted verifier configuration, not caller flags, establishes whether a claim is authorized. The separately authorized capture-only key must be distinct from event-issuer key material and signs a canonical statement bound to the tenant, call, source, end event, signed subject/scope and issuance time, preceding-event digest, status and count. Exact signing and authorization rules are in [evidence design](EVIDENCE_STATE_DESIGN.md). This is a project-level safety contract, not an official assessment requirement.
+
+For transcript-triggered conversational policies, a matching positive count and `complete` establish `VERIFIED_TRANSCRIPT`; a zero count and `no_speech` establish `VERIFIED_NO_SPEECH`. Both still rely on the capture issuer's truthfulness. Any missing, unverified or incomplete coverage yields REVIEW_REQUIRED unless a confirmed deterministic BLOCK requires VIOLATION. `UnifiedAuditReport.v1.speech_coverage` exposes the separate result; structural `complete` does not imply that capture was verified. Historic immutable COMPLIANT reports without the field are presented as REVIEW_REQUIRED by supported reads while their stored original remains unchanged.
+
 ## Status and scope
 
 These are proposed, transport-neutral logical contracts for requirements review. The assessment requires continuous safety auditing but does not specify formats, fields, transport, or status values. These proposals refine P-FR-01 through P-FR-11 and are subject to the open decisions in [ASSUMPTIONS.md](ASSUMPTIONS.md). They do not describe an implemented API or claim a particular JSON Schema exists.

@@ -1,0 +1,10 @@
+{
+  "description": "Read-only EXPLAIN QUERY PLAN for the existing claim_next query during the mixed 100,000-submission run; this is a plan, not a timing or contention measurement.",
+  "plan": [
+    "SEARCH j USING INDEX idx_jobs_state (state=?)",
+    "SEARCH i USING INDEX sqlite_autoindex_job_inputs_1 (job_id=?)",
+    "SEARCH p USING INDEX sqlite_autoindex_policies_2 (tenant_id=? AND fingerprint=?)",
+    "USE TEMP B-TREE FOR ORDER BY"
+  ],
+  "qualification": "The plan does not establish why the observed workload rate changed. The audit query used the normal tenant-scoped claim shape and did not execute a claim."
+}

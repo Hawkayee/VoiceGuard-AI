@@ -186,11 +186,28 @@ class SourceCount(StrictModel):
     event_count: Annotated[int, Field(ge=1, le=MAX_EVENTS)]
 
 
+class SpeechCaptureAttestation(StrictModel):
+    """Separately signed capture-service claim, not an unauthenticated flag."""
+    issuer: ID | None = None
+    key_id: ID | None = None
+    status: Literal["complete", "no_speech", "incomplete"] | None = None
+    transcript_count: Annotated[int, Field(ge=0, le=MAX_EVENTS)] | None = None
+    signature: Annotated[str, StringConstraints(strict=True, pattern=r"^[0-9a-f]{64}$")] | None = None
+
+
 class CompletionManifest(StrictModel):
     """A signed call-end claim about all events preceding the call-end event."""
     preceding_event_count: Annotated[int, Field(ge=1, le=MAX_EVENTS - 1)]
     sources: Annotated[tuple[SourceCount, ...], BeforeValidator(_as_tuple), Field(min_length=1, max_length=100)]
     events_sha256: Annotated[str, StringConstraints(strict=True, pattern=r"^[0-9a-f]{64}$")]
+    speech_capture: SpeechCaptureAttestation | None = None
+
+    @model_serializer(mode="wrap")
+    def serialize(self, handler):
+        result = handler(self)
+        if self.speech_capture is None:
+            result.pop("speech_capture", None)
+        return result
 
     @model_validator(mode="after")
     def unique_sources(self) -> "CompletionManifest":

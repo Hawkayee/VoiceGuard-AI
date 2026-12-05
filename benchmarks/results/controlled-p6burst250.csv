@@ -1,0 +1,2 @@
+namespace,profile,workers,capacity,submission_attempts,unique_accepted,completed,failed,pending,mismatches,elapsed_seconds,completed_audits,end_to_end_p95_seconds,human_review_rate
+p6burst250,burst,2,1,30.962258423459314,11.636142871561507,230,0,0,0,19.766000000061467,11.636142871561507,0.09858274459838867,0.2565217391304348

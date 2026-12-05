@@ -13,7 +13,7 @@ from typing import Mapping
 from src.decisions.aggregate import Decision, Disposition, Finding, aggregate
 from src.errors import ConfigurationError, ValidationError
 from src.invariants.authentication import Attestation, HmacEvidenceVerifier
-from src.invariants.engine import Evaluation, SignedEvent, evaluate
+from src.invariants.engine import Evaluation, PolicyFinding, SignedEvent, evaluate
 from src.invariants.replay import ReplayStore
 from src.models.contracts import (MAX_JSON_BYTES, ConsentAssertionPayload, ConsentEvent,
     FinancialAuthorizationEvent, IdentityVerificationEvent, PolicyEvidenceEvent, StructuredPayload,
@@ -61,6 +61,7 @@ class AuditReport:
     history_policy_id: str | None = None
     history_policy_version: str | None = None
     history_policy_fingerprint: str | None = None
+    speech_coverage: str = "UNVERIFIED"
 
     def to_json(self) -> str:
         return json.dumps(asdict(self), sort_keys=True, separators=(",", ":"), allow_nan=False)
@@ -192,6 +193,23 @@ class AuditService:
             for finding in base.findings:
                 if finding.disposition == Disposition.BLOCK and finding not in all_findings:
                     all_findings.append(finding)
+        speech_required = any(rule.definition.kind == "semantic_candidate" and
+                              "transcript_final" in rule.definition.event_triggers for rule in snapshot.rules)
+        speech_coverage = "NOT_REQUIRED"
+        if speech_required:
+            speech_coverage = "UNVERIFIED"
+            if base is not None and base.complete and history[-1].event.event_type == "call_ended":
+                try:
+                    speech_coverage = self._verifier.verify_speech_capture(
+                        history[-1].event, history[-1].attestation, history[-1].event.payload.completion,
+                        transcript_count=sum(item.event.event_type == "transcript_final" for item in history), clock=now)
+                except Exception:
+                    speech_coverage = "UNVERIFIED"
+            if speech_coverage not in {"VERIFIED_NO_SPEECH", "VERIFIED_TRANSCRIPT"}:
+                all_findings.append(PolicyFinding(snapshot.bundle.policy_id, snapshot.bundle.version,
+                    "SYSTEM-SPEECH-COVERAGE", history[-1].event.event_id, (), "SPEECH_COVERAGE_UNVERIFIED",
+                    Disposition.REVIEW, "high", "Speech capture completeness is not independently established.",
+                    error_code="SPEECH_COVERAGE_UNVERIFIED"))
         relevant = {"identity_verification", "consent_granted", "consent_revoked", "financial_authorization", "policy_evidence"}
         coverage = []
         ranks = {"NOT_APPLICABLE": 0, "PASS": 1, "UNKNOWN": 2, "REVIEW": 3, "ERROR": 4, "BLOCK": 5}
@@ -209,7 +227,10 @@ class AuditService:
             elif not d.enabled:
                 outcome = "UNKNOWN"
             elif not applicable_events:
-                outcome = "NOT_APPLICABLE"
+                outcome = ("UNKNOWN" if d.kind == "semantic_candidate" and
+                           "transcript_final" in d.event_triggers and
+                           speech_coverage not in {"VERIFIED_NO_SPEECH", "VERIFIED_TRANSCRIPT"}
+                           else "NOT_APPLICABLE")
             elif d.kind == "semantic_candidate":
                 if "SEMANTIC_ENGINE_FAILURE" in errors or any(f.disposition == Disposition.ERROR for f in rule_findings):
                     outcome = "ERROR"
@@ -261,6 +282,6 @@ class AuditService:
             tuple(coverage), error_metadata, started.isoformat(), datetime.now(timezone.utc).isoformat(), durations,
             self._history_policy.bundle.policy_id if self._history_policy else snapshot.bundle.policy_id,
             self._history_policy.bundle.version if self._history_policy else snapshot.bundle.version,
-            self._history_policy.fingerprint if self._history_policy else snapshot.fingerprint)
+            self._history_policy.fingerprint if self._history_policy else snapshot.fingerprint, speech_coverage)
         self.metrics.record(report)
         return report

@@ -1,0 +1,2 @@
+accepted,completed,failed,healthy_state,injected_failure_attempts,lease_recovery_entries,recovered_attempts,recovered_token,recovery_seconds_after_pool_start,reports,scenario,settled_seconds,stale_token
+3,2,1,COMPLETED,2,1,2,2,0.030999999959021807,2,"expired lease, injected two-attempt worker failure, independent healthy call",0.09299999999348074,1

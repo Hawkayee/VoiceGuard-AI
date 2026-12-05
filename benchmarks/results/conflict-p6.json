@@ -1,0 +1,50 @@
+{
+  "mode": "in-memory deterministic evaluator, authenticated synthetic evidence",
+  "rows": [
+    {
+      "assertions": 10,
+      "total_events": 12,
+      "potential_pairs": 45,
+      "seconds": 0.0013141999952495098,
+      "complete": true,
+      "conflict_findings": 10,
+      "decision": "REVIEW_REQUIRED"
+    },
+    {
+      "assertions": 100,
+      "total_events": 102,
+      "potential_pairs": 4950,
+      "seconds": 0.008751400047913194,
+      "complete": true,
+      "conflict_findings": 100,
+      "decision": "REVIEW_REQUIRED"
+    },
+    {
+      "assertions": 250,
+      "total_events": 252,
+      "potential_pairs": 31125,
+      "seconds": 0.02589259995147586,
+      "complete": true,
+      "conflict_findings": 250,
+      "decision": "REVIEW_REQUIRED"
+    },
+    {
+      "assertions": 500,
+      "total_events": 502,
+      "potential_pairs": 124750,
+      "seconds": 0.06798589997924864,
+      "complete": true,
+      "conflict_findings": 500,
+      "decision": "REVIEW_REQUIRED"
+    },
+    {
+      "assertions": 998,
+      "total_events": 1000,
+      "potential_pairs": 497503,
+      "seconds": 0.22332600003574044,
+      "complete": true,
+      "conflict_findings": 998,
+      "decision": "REVIEW_REQUIRED"
+    }
+  ]
+}

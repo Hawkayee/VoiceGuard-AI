@@ -1,0 +1,2 @@
+namespace,profile,workers,capacity,submission_attempts,unique_accepted,completed,failed,pending,mismatches,elapsed_seconds,completed_audits,end_to_end_p95_seconds,human_review_rate
+p6repeatw4,mixed-daily,4,8,27.385255778330176,21.82604885532915,797,0,0,0,36.51599999994505,21.82604885532915,0.12719035148620605,0.7967377666248432

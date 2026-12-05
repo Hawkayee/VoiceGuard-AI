@@ -85,10 +85,29 @@ def test_transaction_rolls_back_when_the_operation_fails(database: SQLiteDatabas
 def test_unknown_schema_version_is_rejected(database_path: Path) -> None:
     connection = sqlite3.connect(database_path)
     try:
-        connection.execute("PRAGMA user_version=2")
+        connection.execute("PRAGMA user_version=3")
         connection.commit()
     finally:
         connection.close()
 
     with pytest.raises(StorageError, match="Unsupported database schema version"):
         SQLiteDatabase(database_path)
+
+
+def test_version_one_migration_preserves_existing_calls(database_path: Path) -> None:
+    from src.storage.database import SCHEMA_STATEMENTS
+
+    connection = sqlite3.connect(database_path)
+    try:
+        for statement in SCHEMA_STATEMENTS:
+            connection.execute(statement)
+        connection.execute("INSERT INTO calls VALUES ('tenant', 'call', 'hash')")
+        connection.execute("PRAGMA user_version=1")
+        connection.commit()
+    finally:
+        connection.close()
+    migrated = SQLiteDatabase(database_path)
+    with migrated.connection() as connection:
+        assert connection.execute("PRAGMA user_version").fetchone()[0] == 2
+        assert connection.execute("SELECT input_hash FROM calls").fetchone()[0] == "hash"
+        assert connection.execute("SELECT count(*) FROM job_inputs").fetchone()[0] == 0

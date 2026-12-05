@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 
 from src.invariants.authentication import canonical_attestation
 from src.policies.compiler import compile_policy
+from src.audit.coverage import safe_stored_report
 from src.storage.database import SQLiteDatabase, StorageError
 
 
@@ -20,6 +21,10 @@ class ConflictError(StorageError):
 
 class JobBusyError(StorageError):
     code = "JOB_BUSY"
+
+
+class BackpressureError(StorageError):
+    code = "BACKPRESSURE"
 
 
 class SQLiteStore(SQLiteDatabase):
@@ -56,7 +61,7 @@ class SQLiteStore(SQLiteDatabase):
                 trusted_checkpoint_found = True
         return trusted_checkpoint_found
 
-    def begin(self, tenant: str, call: str, input_hash: str, snapshot, *, max_attempts: int = 3) -> tuple[str, str | None]:
+    def begin(self, tenant: str, call: str, input_hash: str, snapshot, *, max_attempts: int = 3, envelope: str | None = None, capacity: int | None = None, evaluation_clock: str | None = None) -> tuple[str, str | None]:
         if type(max_attempts) is not int or not 1 <= max_attempts <= 20:
             raise ValueError("invalid retry limit")
         try:
@@ -66,6 +71,12 @@ class SQLiteStore(SQLiteDatabase):
         if verified.fingerprint != snapshot.fingerprint or verified.bundle.tenant_id != tenant or verified.bundle != snapshot.bundle:
             raise StorageError("Invalid policy snapshot")
         with self.transaction() as db:
+            if envelope is not None:
+                existing = db.execute("SELECT j.job_id FROM jobs j JOIN job_inputs i ON i.job_id=j.job_id JOIN calls c ON c.tenant_id=j.tenant_id AND c.call_id=j.call_id WHERE j.tenant_id=? AND j.call_id=? AND j.fingerprint=? AND c.input_hash=?", (tenant, call, snapshot.fingerprint, input_hash)).fetchone()
+                if existing is None:
+                    count = db.execute("SELECT count(*) FROM jobs j JOIN job_inputs i ON i.job_id=j.job_id WHERE j.state IN ('PENDING','PROCESSING','RETRY_PENDING')").fetchone()[0]
+                    if capacity is None or count >= capacity:
+                        raise BackpressureError("Worker capacity exhausted")
             new_call = db.execute("INSERT OR IGNORE INTO calls VALUES (?,?,?)", (tenant, call, input_hash)).rowcount
             stored = db.execute("SELECT input_hash FROM calls WHERE tenant_id=? AND call_id=?", (tenant, call)).fetchone()
             if stored[0] != input_hash:
@@ -81,6 +92,9 @@ class SQLiteStore(SQLiteDatabase):
             job = db.execute("SELECT job_id,state FROM jobs WHERE tenant_id=? AND call_id=? AND fingerprint=?", (tenant, call, snapshot.fingerprint)).fetchone()
             if new_job:
                 self._append(db, uuid.uuid4().hex, tenant, call, "JOB_CREATED", job[0])
+            if envelope is not None:
+                timestamp = time.time()
+                db.execute("INSERT OR IGNORE INTO job_inputs(job_id,envelope,evaluation_clock,accepted_at,available_at) VALUES(?,?,?,?,?)", (job[0], envelope, evaluation_clock, timestamp, timestamp))
             report = db.execute("SELECT report_json FROM reports WHERE job_id=?", (job[0],)).fetchone()
             return job[0], report[0] if report else None
 
@@ -105,18 +119,38 @@ class SQLiteStore(SQLiteDatabase):
             self._append(db, uuid.uuid4().hex, row[4], row[5], "JOB_CLAIMED", job_id)
             return db.execute("SELECT lease_token FROM jobs WHERE job_id=?", (job_id,)).fetchone()[0]
 
-    def fail(self, job_id: str, owner: str, token: int, *, error_code: str = "PROCESSING_FAILED", now: float | None = None) -> None:
+    def fail(self, job_id: str, owner: str, token: int, *, error_code: str = "PROCESSING_FAILED", now: float | None = None, retry_delay: float = 0) -> None:
         if error_code not in {"PROCESSING_FAILED", "INCOMPLETE_HISTORY", "DETERMINISTIC_ENGINE_FAILURE", "STORAGE_ERROR", "STORAGE_CONFLICT"}:
             raise ValueError("invalid job error code")
         now = time.time() if now is None else now
         if isinstance(now, bool) or not isinstance(now, (int, float)) or not math.isfinite(now):
             raise ValueError("invalid lease clock")
+        if isinstance(retry_delay, bool) or not isinstance(retry_delay, (int, float)) or not math.isfinite(retry_delay) or retry_delay < 0:
+            raise ValueError("invalid retry delay")
         with self.transaction() as db:
             changed = db.execute("UPDATE jobs SET state=CASE WHEN attempt>=max_attempts THEN 'FAILED' ELSE 'RETRY_PENDING' END, owner=NULL,lease_until=NULL,last_error_code=? WHERE job_id=? AND state='PROCESSING' AND owner=? AND lease_token=? AND lease_until>?", (error_code, job_id, owner, token, now)).rowcount
             if changed != 1:
                 raise ConflictError("Stale job lease")
+            db.execute("UPDATE job_inputs SET available_at=? WHERE job_id=?", (now + retry_delay, job_id))
             row = db.execute("SELECT tenant_id,call_id,state FROM jobs WHERE job_id=?", (job_id,)).fetchone()
             self._append(db, uuid.uuid4().hex, row[0], row[1], "JOB_" + row[2], job_id)
+
+    def claim_next(self, owner: str, *, lease_seconds: int = 60, tenant: str | None = None) -> tuple | None:
+        if not owner or type(lease_seconds) is not int or not 1 <= lease_seconds <= 3600:
+            raise ValueError("invalid lease")
+        now = time.time()
+        with self.transaction() as db:
+            expired = db.execute("SELECT j.job_id,j.tenant_id,j.call_id FROM jobs j JOIN job_inputs i ON i.job_id=j.job_id WHERE j.state='PROCESSING' AND j.lease_until<=? AND (? IS NULL OR j.tenant_id=?)", (now, tenant, tenant)).fetchall()
+            for item in expired:
+                db.execute("UPDATE jobs SET state=CASE WHEN attempt>=max_attempts THEN 'FAILED' ELSE 'RETRY_PENDING' END,owner=NULL,lease_until=NULL,last_error_code='LEASE_EXPIRED' WHERE job_id=?", (item[0],))
+                self._append(db, uuid.uuid4().hex, item[1], item[2], "JOB_RECOVERED", item[0])
+            row = db.execute("SELECT j.job_id,j.tenant_id,j.call_id,j.fingerprint,i.envelope,i.evaluation_clock,p.canonical_json FROM jobs j JOIN job_inputs i ON i.job_id=j.job_id JOIN policies p ON p.tenant_id=j.tenant_id AND p.fingerprint=j.fingerprint WHERE j.state IN ('PENDING','RETRY_PENDING') AND i.available_at<=? AND j.attempt<j.max_attempts AND (? IS NULL OR j.tenant_id=?) ORDER BY i.available_at,j.job_id LIMIT 1", (now, tenant, tenant)).fetchone()
+            if row is None:
+                return None
+            db.execute("UPDATE jobs SET state='PROCESSING',attempt=attempt+1,lease_token=lease_token+1,owner=?,lease_until=? WHERE job_id=?", (owner, now + lease_seconds, row[0]))
+            self._append(db, uuid.uuid4().hex, row[1], row[2], "JOB_CLAIMED", row[0])
+            token = db.execute("SELECT lease_token FROM jobs WHERE job_id=?", (row[0],)).fetchone()[0]
+            return (*row, token)
 
     def recover_expired(self, *, now: float | None = None) -> int:
         now = time.time() if now is None else now
@@ -145,9 +179,9 @@ class SQLiteStore(SQLiteDatabase):
     def get_report_json(self, tenant: str, audit_id: str) -> str | None:
         with self.connection() as db:
             row = db.execute("SELECT report_json FROM reports WHERE tenant_id=? AND audit_id=?", (tenant, audit_id)).fetchone()
-            return row[0] if row else None
+            return safe_stored_report(row[0]) if row else None
 
-    def finish(self, job_id: str, owner: str, token: int, report, history, *, now: float | None = None) -> None:
+    def finish(self, job_id: str, owner: str, token: int, report, history, *, now: float | None = None, processing_seconds: float = 0) -> None:
         """Commit identity, replay, immutable report and completed job together."""
         initial_time = time.time() if now is None else now
         if isinstance(initial_time, bool) or not isinstance(initial_time, (int, float)) or not math.isfinite(initial_time):
@@ -181,6 +215,7 @@ class SQLiteStore(SQLiteDatabase):
             changed = db.execute("UPDATE jobs SET state='COMPLETED',owner=NULL,lease_until=NULL,last_error_code=NULL WHERE job_id=? AND state='PROCESSING' AND owner=? AND lease_token=? AND lease_until>?", (job_id, owner, token, final_time)).rowcount
             if changed != 1:
                 raise ConflictError("Stale job lease")
+            db.execute("UPDATE job_inputs SET finished_at=?,processing_seconds=processing_seconds+? WHERE job_id=?", (final_time, processing_seconds, job_id))
 
     def add_review(self, tenant: str, audit_id: str, reviewer: str, decision: str, created_at: str) -> str:
         if not reviewer or decision not in {"confirmed", "dismissed", "needs_review"}:

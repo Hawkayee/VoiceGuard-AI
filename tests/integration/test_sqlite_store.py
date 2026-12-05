@@ -34,7 +34,7 @@ def audit(store, scenario="passing"):
 def test_initialize_migrations_and_foreign_keys(store, dbpath):
     SQLiteStore(dbpath)
     with store.connection() as db:
-        assert db.execute("PRAGMA user_version").fetchone()[0] == 1
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 2
         assert db.execute("PRAGMA foreign_keys").fetchone()[0] == 1
         assert db.execute("PRAGMA journal_mode").fetchone()[0].lower() == "wal"
         with pytest.raises(sqlite3.IntegrityError):

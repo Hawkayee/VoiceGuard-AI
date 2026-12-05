@@ -1,0 +1,15 @@
+{
+  "accepted": 3,
+  "completed": 2,
+  "failed": 1,
+  "healthy_state": "COMPLETED",
+  "injected_failure_attempts": 2,
+  "lease_recovery_entries": 1,
+  "recovered_attempts": 2,
+  "recovered_token": 2,
+  "recovery_seconds_after_pool_start": 0.030999999959021807,
+  "reports": 2,
+  "scenario": "expired lease, injected two-attempt worker failure, independent healthy call",
+  "settled_seconds": 0.09299999999348074,
+  "stale_token": 1
+}

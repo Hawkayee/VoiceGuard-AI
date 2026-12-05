@@ -1,0 +1,163 @@
+{
+  "configuration": {
+    "capacity": 8,
+    "concurrency": 4,
+    "count": 250,
+    "dataset_version": "synthetic-v2",
+    "detectors": [
+      "lexical_v1"
+    ],
+    "evaluation_clock": "2026-01-01T01:00:00+00:00",
+    "keep_awake": false,
+    "lease_seconds": 60,
+    "mode": "worker",
+    "namespace": "p6adverse250",
+    "policy_fingerprint": "sha256:7a8344946204c561155026ad2d96401681eca125faea0a46a7470da34b9454f2",
+    "profile": "adversarial",
+    "seed": 104,
+    "weights": {
+      "conflicting_evidence": 1,
+      "forged_signature": 1,
+      "incomplete_manifest": 1,
+      "missing_events": 1,
+      "prompt_injection": 1,
+      "replay": 1,
+      "unicode_obfuscation": 1
+    },
+    "workers": 2
+  },
+  "cpu": {
+    "host_capacity_percent": 2.5688367335860773,
+    "one_core_percent": 41.10138773737724,
+    "process_seconds": 1.984375
+  },
+  "database": {
+    "completed_report_disagreements": 0,
+    "end_to_end_seconds": {
+      "count": 108,
+      "p50": 0.07698750495910645,
+      "p95": 0.1269991397857666,
+      "p99": 0.15915822982788086
+    },
+    "file_bytes": {
+      "-shm": 0,
+      "-wal": 0,
+      "database": 2142208
+    },
+    "first_queue_wait_seconds": {
+      "count": 108,
+      "p50": 0.05207228660583496,
+      "p95": 0.08880782127380371,
+      "p99": 0.10327887535095215
+    },
+    "foreign_key_errors": 0,
+    "lease_recoveries": 0,
+    "replay_rows": 363,
+    "replay_without_report": 0,
+    "reports": 108,
+    "retried_jobs": 0,
+    "states": {
+      "COMPLETED": 108
+    },
+    "successful_attempt_processing_seconds": {
+      "count": 108,
+      "p50": 0,
+      "p95": 0.015999999945051968,
+      "p99": 0.01600000006146729
+    },
+    "verdicts": {
+      "REVIEW_REQUIRED": 108
+    }
+  },
+  "environment": {
+    "cpu_model": "13th Gen Intel(R) Core(TM) i5-13500H",
+    "dependencies": {
+      "annotated-doc": "0.0.7",
+      "annotated-types": "0.8.0",
+      "anyio": "4.16.0",
+      "attrs": "26.1.0",
+      "certifi": "2026.11.20",
+      "click": "8.5.1",
+      "colorama": "0.4.6",
+      "editables": "0.5",
+      "fastapi": "0.128.8",
+      "h11": "0.16.0",
+      "hatchling": "1.27.0",
+      "httpcore": "1.0.9",
+      "httpx": "0.28.1",
+      "hypothesis": "6.131.9",
+      "idna": "3.21",
+      "iniconfig": "2.3.1",
+      "packaging": "26.4",
+      "pathspec": "1.1.1",
+      "pluggy": "1.7.0",
+      "pydantic": "2.10.6",
+      "pydantic_core": "2.27.2",
+      "pytest": "8.3.5",
+      "sortedcontainers": "2.4.0",
+      "starlette": "0.52.1",
+      "trove-classifiers": "2026.9.21.13",
+      "typing-inspection": "0.4.5",
+      "typing_extensions": "4.16.0",
+      "uvicorn": "0.34.3"
+    },
+    "disk_free_bytes": 133626376192,
+    "logical_cpus": 16,
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.13 (main, Jun 11 2026, 04:05:29) [MSC v.1944 64 bit (AMD64)]",
+    "ram_available_bytes": 3471204352,
+    "ram_total_bytes": 16852574208,
+    "sqlite": "3.53.1"
+  },
+  "human_review_rate": 1.0,
+  "memory": {
+    "peak_working_set_bytes": 48693248,
+    "working_set_bytes": 48668672
+  },
+  "phase": "complete",
+  "queue_samples": {
+    "count": 0,
+    "max_active_workers": 0,
+    "max_nonterminal": 0,
+    "max_queued": 0
+  },
+  "rates_per_second": {
+    "completed_audits": 22.36951118431114,
+    "submission_attempts": 51.78127588960912,
+    "unique_accepted": 22.36951118431114
+  },
+  "summary": {
+    "backpressure_rejections": 0,
+    "backpressure_retries": 0,
+    "completed": 108,
+    "dataset_sha256": "da72d3ec96329cf986345711758c1b60e8970819b96f31274f7cfbfab1156839",
+    "duplicate_submissions": 0,
+    "elapsed_seconds": 4.828000000095926,
+    "expected_unchecked": 0,
+    "failed": 0,
+    "incomplete_reviews": 0,
+    "job_retry_attempts": 0,
+    "max_inflight_observed": 4,
+    "mismatch_scenarios": {},
+    "mismatches": 0,
+    "pending": 0,
+    "rejected": 142,
+    "retried_jobs": 0,
+    "scenario_counts": {
+      "conflicting_evidence": 39,
+      "forged_signature": 41,
+      "incomplete_manifest": 32,
+      "missing_events": 34,
+      "prompt_injection": 35,
+      "replay": 35,
+      "unicode_obfuscation": 34
+    },
+    "submission_attempts": 250,
+    "unaccounted_items": 0,
+    "unique_accepted": 108,
+    "unresolved_submissions": 0,
+    "verdicts": {
+      "REVIEW_REQUIRED": 108
+    }
+  }
+}

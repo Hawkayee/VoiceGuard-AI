@@ -1,5 +1,34 @@
 # REST API specification
 
+## Implemented local prototype (Step 4.9)
+
+The routes below describe the implemented API. The remaining sections are earlier proposals, not implemented endpoint guarantees. Startup requires externally supplied `VOICEGUARD_API_CREDENTIALS`, a JSON array of `{token,tenant,principal,role}` records. Tokens must be distinct ASCII URL-safe strings of at least 32 characters; roles are `ingest`, `reviewer` and `admin`. Tenant is derived from the authenticated token. There is no hardcoded API credential. `examples.api_server:create_local_app` uses public synthetic evidence-signing keys and rejects production mode. See README for verified Windows setup and request examples. Bind only to loopback; the prototype has no TLS, rotation or production identity provider.
+
+| Method and path | Access and behavior |
+|---|---|
+| `GET /health/live`, `GET /health/ready` | Unauthenticated liveness and DB/worker readiness. |
+| `POST /v1/calls` | Ingest/admin; raw signed envelope, maximum 1,000,000 bytes; 202 with durable job ID. Identical resubmission returns the same job, also with 202. |
+| `POST /v1/calls/batch` | Ingest/admin; `{ "submissions": [...] }`, maximum 10 items and 1,000,000 bytes total; 207 with per-item statuses, each call committed separately. |
+| `GET /v1/jobs/{job_id}` | All roles; tenant-scoped status and report ID. |
+| `GET /v1/audits`, `GET /v1/audits/{audit_id}` | Reviewer/admin; redacted reports. List accepts bounded `limit`/`offset`, `verdict`, `policy_id`, and timezone-aware `since`/`until` against report finish time. |
+| `GET /v1/violations`, `GET /v1/audits/{audit_id}/evidence` | Reviewer/admin; BLOCK findings and opaque evidence references, not transcripts. |
+| `GET /v1/review-queue`, `GET/POST /v1/audits/{audit_id}/reviews` | Reviewer/admin; queue and append-only review history; POST accepts only `decision` (`confirmed`, `dismissed`, `needs_review`). The original verdict remains unchanged. |
+| `GET /v1/policies/active`, `GET /v1/policies/{policy_id}/versions/{version}` | Reviewer/admin; active snapshot metadata and stored historical snapshots. Updates are not supported. |
+| `GET /metrics` | Admin; tenant-filtered persisted distinct worker-job counts, retries, verdicts, latency and review rate, plus process-local active worker count. |
+| `GET /v1/session` | Authenticated roles; returns configured tenant, principal, role and whether the synthetic lab is enabled. Never returns the token. |
+| `GET /v1/policies` | Reviewer/admin; up to 100 persisted policy snapshot metadata entries for the authenticated tenant. The active endpoint also returns its read-only configured policy. |
+| `GET /v1/benchmarks` | Reviewer/admin; returns allowlisted aggregate fields from saved synthetic benchmark artifacts. Missing or unreadable artifacts are omitted. No arbitrary file path is accepted. |
+| `GET /v1/demo/options`, `POST /v1/demo/run` | Ingest/admin for `tenant_demo` only; routes exist only when `demo_mode=True`. The POST accepts `count` 1–20, `seed` 0–1,000,000,000, a supported `profile` and an optional supported `scenario`; extra fields are rejected. One demo submission runs at a time; a concurrent request returns 429. Returns distinct accepted job IDs, duplicate, rejected and backpressure counts. |
+| `GET /docs`, `GET /openapi.json` | Interactive documentation HTML and OpenAPI metadata. Swagger UI assets use a CDN. |
+
+Admission enforces the existing signed-envelope parser, duplicate-key rejection and tenant match; untrusted input cannot set the evaluation clock. Status codes include 400 for malformed batch JSON, 401/403 for authentication/role failures, tenant-scoped 404, 409 conflicts, 413 oversize, 422 invalid input, 429 backpressure and 503 storage failure. The deduplication key is the existing tenant/call/policy and canonical input hash, not the separately proposed `Idempotency-Key` header. List pagination is offset-based. Review writes do not yet support idempotency keys, rationale, or an access-audit log. No policy writes, re-evaluation endpoint, streaming ingestion or live call intervention is implemented.
+
+Phase 5 privacy correction: call and event identifiers in job, audit, coverage, evidence and violation responses are keyed opaque `ref_...` values, not the raw submitted IDs. References for the same value are consistent across those endpoints within one application instance. The reference key is randomly generated on app creation and is not persisted, so references change on restart and differ across instances. The original IDs and signed envelopes remain in SQLite; this transformation does not provide database encryption or general PII redaction.
+
+The audit response now includes `speech_coverage`; missing or unverified capture yields a review verdict unless a deterministic violation has precedence. `complete` still describes structural history completeness. Supported retrieval, verdict filters, the review queue and persisted verdict metrics conservatively present older unverified COMPLIANT reports as REVIEW_REQUIRED without mutating historical database records. Capture signing is configured in trusted service wiring; the REST caller cannot choose a trusted capture key.
+
+The local dashboard's demo mode is opt-in via `VOICEGUARD_DEMO_MODE=1` in `examples.api_server`. The server constructs signed synthetic fixtures and uses the fixture's fixed evaluation clock internally; clients cannot choose a clock or receive the keys. Admission, worker leasing and durable report/replay commits still use the existing pipeline. `GET /metrics` additionally reports processing-job count and committed-audit throughput over the last 60 wall-clock seconds; its existing `human_review_rate` means reports with a recorded human review divided by completed reports, not the fraction requiring review. The dashboard computes the latter from verdict counts. The review queue currently includes all review-required reports, including those with prior reviews.
+
 Proposed API prefix `/v1`; JSON UTF-8. All endpoints except health require authenticated principal and tenant authorization. The local sample may use an explicit demo-only identity adapter; it must not be mistaken for production authentication. IDs are opaque; timestamps RFC 3339 UTC. Unknown fields and unsupported schema versions are rejected. Configured byte, event and batch limits must be enforced before persistence; numeric limits are deployment settings pending workload review. Input contracts are in [DATA_CONTRACTS.md](DATA_CONTRACTS.md).
 
 | Method/path | Role and behavior | Success / important errors |
