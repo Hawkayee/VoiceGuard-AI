@@ -1,5 +1,9 @@
 # AI assistance audit log
 
+## Candidate clean-checkout verification corrections
+
+The assistant's first Windows subprocess wrapper decoded Docker output using the default cp1252 encoding and raised `UnicodeDecodeError` despite the assessment subprocess exiting 0. It was corrected to explicitly decode UTF-8 with replacement, and the exact commit was rerun with verified results. The assistant then attempted `docker compose run --no-build`, which Compose 5.0.2 rejected as an unknown flag after a successful no-cache build. Checking `docker compose run --help` showed that omitting `--build` runs the built image; the no-cache build and assessment were repeated successfully. Neither failed wrapper result is presented as a verified assessment.
+
 ## Approved candidate: staged whitespace correction
 
 The earlier `git diff --check` did not inspect the then-untracked `SUBMISSION.md`. Once staged, `git diff --cached --check` found trailing spaces in its Markdown header. The assistant replaced them with blank lines and repeated the staged check. The candidate details and assertions were preserved.

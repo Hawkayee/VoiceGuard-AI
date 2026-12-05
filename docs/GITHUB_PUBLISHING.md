@@ -1,14 +1,14 @@
 # Private repository and submission preparation
 
-The user approved the candidate commit, but has not authorized publishing or confirmed that `Hawkayee/VoiceGuard-AI` exists. No remote is configured. The connected GitHub account is distinct from local GitHub CLI authentication. On this machine `gh` was not found on PATH or in the two common install locations; `gh auth status` therefore could not run. The GitHub connector returned an authenticated account, but a lookup for the proposed repository returned 404, which does not prove that the name is available or that all repositories are visible to the connector.
+The user confirmed and authorized publication to the private repository `Hawkayee/VoiceGuard-AI`. The GitHub connector confirmed it was private and empty before publication. The local `origin` is configured as `https://github.com/Hawkayee/VoiceGuard-AI.git` and the local branch is `main`. The connected GitHub account is distinct from local Git authentication. On this machine `gh` was not found; an initial Git HTTPS authentication attempt was rejected, and a read-only `git ls-remote origin` succeeded after the user linked Git Credential Manager.
 
-After the user reviews and approves the complete candidate contents, the user or an authorized operator may install/authenticate the [GitHub CLI](https://cli.github.com/manual/gh_auth_login), verify `gh auth status`, then create the requested private repository from this working directory:
+If local Git authentication needs to be refreshed, use Git Credential Manager or install/authenticate the [GitHub CLI](https://cli.github.com/manual/gh_auth_login). Then push the already verified final `main` commit without force and compare the remote branch SHA with the local SHA. The following command is an example for creating a private repository only when one does not already exist; it is not needed for the confirmed repository:
 
 ```powershell
 gh repo create VoiceGuard-AI --private --source=. --remote=origin
 ```
 
-This creates a private remote and configures `origin`; it does not push without `--push`. Confirm the owner and repository URL before running it. Only after the candidate commit is approved and created, verify the exact commit in a separate checkout, then push the reviewed branch with authorization. The exact checkout must run `docker compose run --build --rm assessment`; record wall time, outcomes, and whether base images or application layers were cached.
+The example creates a private remote and configures `origin`; it does not push without `--push`. For this project, verify the exact final commit in a separate checkout using `docker compose run --build --rm assessment` before the authorized push; record elapsed time and cache conditions separately.
 
 For private evaluator access, obtain the designated GitHub handles from the coordinator and use repository **Settings → Collaborators → Add people**; verify that invitations are accepted and that each evaluator can access the frozen commit. See [GitHub's collaborator instructions](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/repository-access-and-collaboration/inviting-collaborators-to-a-personal-repository). Do not add people or publish the project without authorization.
 

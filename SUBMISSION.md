@@ -2,11 +2,11 @@
 
 Candidate Name: **Ranjith K**
 
-Institution & Roll Identifier: **Vellore Institute of Technology Vellore | 23BCT0208**
+Institution & Roll Identifier: **Vellore Institute of Technology, Vellore | 23BCT0208**
 
-GitHub Repository Link: **Intended: https://github.com/Hawkayee/VoiceGuard-AI (not yet confirmed created)**
+GitHub Repository Link: **https://github.com/Hawkayee/VoiceGuard-AI**
 
-Target Commit Hash: **Not yet frozen; to be supplied separately after approval**
+Target Commit Hash: **Provided separately after final verification**
 
 ## 1. Problem Definition
 

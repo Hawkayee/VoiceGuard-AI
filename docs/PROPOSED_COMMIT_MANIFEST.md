@@ -1,6 +1,6 @@
 # Proposed assessment commit manifest
 
-This is a reviewable inventory of the complete candidate tree, not a staged index or a commit. `modified` and `new` identify changes relative to the current HEAD; `tracked` files already exist in HEAD and remain part of the candidate project. Review the actual contents and repeat hygiene checks immediately before staging. Ignored local databases, environments, dependency caches and build output are excluded.
+This inventory was recorded before the previous candidate commit; `modified` and `new` describe changes relative to its pre-candidate parent, and `tracked` files were already present in that parent. The approved candidate tree matched all 219 paths. Verification documentation was subsequently updated for the final submission. Ignored local databases, environments, dependency caches and build output were excluded.
 
 The frozen semantic evaluation datasets and saved aggregate benchmark JSON/CSV, including explicitly labeled partial/profiling evidence, are intentional; they are not raw customer data. Screenshots are synthetic.
 .env.example contains only non-secret default configuration.
